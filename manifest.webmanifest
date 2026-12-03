@@ -1,0 +1,14 @@
+{
+  "name": "Reviewer",
+  "short_name": "Reviewer",
+  "description": "Multiple-choice quizzes and reviewer notes from class handouts.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14161a",
+  "theme_color": "#2f5bd3",
+  "icons": [
+    { "src": "app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

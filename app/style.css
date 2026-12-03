@@ -49,6 +49,7 @@ h1 { margin: 0 0 4px; font-size: 1.6rem; }
 h2 { font-size: 1.15rem; margin: 8px 0 18px; line-height: 1.45; }
 .muted { color: var(--muted); }
 .error { color: var(--bad); min-height: 1.5em; margin: 10px 0 0; }
+.offline-status { font-size: .85rem; color: var(--good); margin: 4px 0 0; min-height: 1.2em; }
 
 .field { display: block; border: 0; padding: 0; margin: 18px 0 0; }
 .field > span, .field > legend { display: block; font-weight: 600; margin-bottom: 6px; padding: 0; }

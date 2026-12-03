@@ -20,6 +20,13 @@ handouts/                  original PDFs (local only, not uploaded; see .gitigno
 2. Create its question bank in `data/<term>/<subject>/` (same file name, `.js`).
 3. Add one entry to `data/catalog.js` (and a new term/subject block if it's new).
 
+## Offline
+
+`sw.js` (service worker) saves the whole site on first visit, so it works offline afterwards and
+can be installed to a phone's home screen. It reads `data/catalog.js` to know which banks and notes
+pages to save, so new handouts are included automatically. When online it always fetches the latest
+files first.
+
 ## Reviewer notes
 
 Each subject can have a study-notes page (e.g. `data/pre-finals/it-service-management/reviewer.html`).
