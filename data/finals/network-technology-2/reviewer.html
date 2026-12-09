@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Net Tech Reviewer · Finals</title>
+  <link rel="stylesheet" href="../../../app/style.css">
+  <link rel="stylesheet" href="../../../app/notes.css">
+  <link rel="manifest" href="../../../manifest.webmanifest">
+  <meta name="theme-color" content="#2f5bd3">
+  <link rel="icon" href="../../../app/icon-192.png">
+  <link rel="apple-touch-icon" href="../../../app/icon-192.png">
+</head>
+<body>
+<main class="notes">
+  <p class="crumbs">Finals · Network Technology 2 · Handouts 08–10</p>
+  <header>
+    <h1>Net Tech Reviewer</h1>
+    <div class="toolbar">
+      <button id="toggle" aria-pressed="false">Hide answers</button>
+      <a href="../../../index.html">← Back to quiz</a>
+    </div>
+  </header>
+  <p class="muted">Databases, Cloud Architecture, and Automatic Scaling &amp; Monitoring. Turn on <b>Hide answers</b> to test yourself: answers blur, and you click one to reveal it.</p>
+
+  <nav class="toc">
+    <a href="#m08">08 · Databases</a>
+    <a href="#rds">RDS</a>
+    <a href="#dynamodb">DynamoDB</a>
+    <a href="#redshift">Redshift</a>
+    <a href="#aurora">Aurora</a>
+    <a href="#db-compare">DB comparison</a>
+    <a href="#m09">09 · Cloud Architecture</a>
+    <a href="#waf">Well-Architected</a>
+    <a href="#ha">Reliability &amp; HA</a>
+    <a href="#ta">Trusted Advisor</a>
+    <a href="#m10">10 · Scaling &amp; Monitoring</a>
+    <a href="#elb">ELB</a>
+    <a href="#cw">CloudWatch</a>
+    <a href="#asg">EC2 Auto Scaling</a>
+    <a href="#confused">Commonly confused</a>
+    <a href="#counts">Counts</a>
+    <a href="#drills">Scenario drills</a>
+  </nav>
+
+  <!-- ===================== MODULE 08 ===================== -->
+  <section id="m08">
+    <h2>08 · Databases: the big picture</h2>
+    <p class="lead">Databases organize, store, manage, and retrieve information for apps and business operations (customer records, transactions, inventory, analysis). AWS managed database services cut down manual infrastructure work.</p>
+    <table>
+      <tr><th>Service</th><th>One-line identity (summary slide)</th></tr>
+      <tr><td>Amazon RDS</td><td class="a">Managed <b>relational</b> databases using <b>familiar engines</b></td></tr>
+      <tr><td>Amazon DynamoDB</td><td class="a">Flexible <b>NoSQL</b> <b>key-value and document</b> data</td></tr>
+      <tr><td>Amazon Redshift</td><td class="a">A <b>data warehouse</b> for large-scale <b>analysis</b></td></tr>
+      <tr><td>Amazon Aurora</td><td class="a"><b>Cloud-optimized relational</b> database with <b>shared cluster storage</b></td></tr>
+    </table>
+    <h3>How to choose a database service</h3>
+    <p class="a">Consider <b>how data is organized</b> and how the application uses it, plus <b>application requirements, scalability, availability, performance</b> (and security, per the slides).</p>
+
+    <h3>Relational vs non-relational (slide comparison)</h3>
+    <table>
+      <tr><th>Feature</th><th>Relational (SQL) · Non-relational</th></tr>
+      <tr><td>Data storage</td><td class="a"><b>Rows and columns</b> · <b>Key-value, document, graph</b></td></tr>
+      <tr><td>Schemas</td><td class="a"><b>Fixed</b> · <b>Dynamic</b></td></tr>
+      <tr><td>Querying</td><td class="a">Uses <b>SQL</b> · Focuses on a <b>collection of documents</b></td></tr>
+      <tr><td>Scalability</td><td class="a"><b>Vertical</b> · <b>Horizontal</b></td></tr>
+      <tr><td>Example</td><td class="a">A book table with ISBN / Title / Author / Format columns · the same book as <code>{ ISBN: …, Title: "Withering Depths", … }</code></td></tr>
+    </table>
+    <div class="tip"><b>Hook:</b> relational = <b>R</b>ows, <b>R</b>igid (fixed) schema, <b>R</b>aise one box (vertical). Non-relational = flexible schema, add more boxes (horizontal).</div>
+  </section>
+
+  <!-- RDS -->
+  <section id="rds">
+    <h2>Amazon RDS (Relational Database Service)</h2>
+    <p class="lead">Managed service to <b>set up, operate, and scale relational databases</b> in the AWS Cloud.</p>
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>Relational database</td><td class="a">Information in <b>tables of rows and columns</b>; tables are connected by <b>relationships</b>; data retrieved with <b>structured queries</b>.</td></tr>
+      <tr><td>What RDS handles for you</td><td class="a"><b>Infrastructure provisioning, software patching, backups, failure detection</b></td></tr>
+      <tr><td>Common uses</td><td class="a">Web applications, business information systems, inventory management, transactional applications needing structured data</td></tr>
+      <tr><td>DB instance</td><td class="a">An <b>isolated database environment</b> in the AWS Cloud; supplies compute, memory, and storage; holds <b>one or more</b> user-created databases.</td></tr>
+      <tr><td>Ways to create/manage</td><td class="a">AWS <b>Management Console</b>, AWS <b>CLI</b>, or the Amazon <b>RDS API</b></td></tr>
+    </table>
+
+    <h3>5 settings when creating a DB instance</h3>
+    <table>
+      <tr><th>Setting</th><th>What it decides</th></tr>
+      <tr><td>Database engine</td><td class="a">The relational database <b>software</b> that manages/processes data</td></tr>
+      <tr><td>DB instance class</td><td class="a"><b>Computing and memory</b> resources</td></tr>
+      <tr><td>Storage</td><td class="a">Storage <b>capacity and performance</b></td></tr>
+      <tr><td>Connectivity</td><td class="a">How apps connect through an <b>Amazon VPC</b></td></tr>
+      <tr><td>Availability and backup</td><td class="a">Options to <b>protect data and support recovery</b></td></tr>
+    </table>
+
+    <h3>6 RDS engines</h3>
+    <table>
+      <tr><th>Engine</th><th>Key words</th></tr>
+      <tr><td>MySQL</td><td class="a">Open-source · common for <b>web applications</b></td></tr>
+      <tr><td>PostgreSQL</td><td class="a">Open-source · <b>advanced data types and complex queries</b></td></tr>
+      <tr><td>MariaDB</td><td class="a">Open-source · <b>compatible with many MySQL</b> applications</td></tr>
+      <tr><td>Oracle Database</td><td class="a"><b>Commercial</b> · enterprise applications</td></tr>
+      <tr><td>Microsoft SQL Server</td><td class="a"><b>Microsoft-based</b> applications and business systems</td></tr>
+      <tr><td>IBM Db2</td><td class="a">Enterprise applications and <b>transactional workloads</b></td></tr>
+    </table>
+    <p>Engine choice depends on: <span class="a"><b>application compatibility, database features, performance requirements, licensing</b></span>. <b>Aurora</b> is also available through RDS but has a <span class="a">distinct <b>cloud-optimized architecture</b></span>, so it's a separate topic.</p>
+    <div class="tip"><b>Open-source three:</b> My, Postgre, Maria. <b>Big-vendor three:</b> Oracle, Microsoft, IBM.</div>
+
+    <h3>Backup and recovery</h3>
+    <div class="vs">
+      <div><h4>Automated backups</h4><p class="a">Kept for a <b>configured retention period</b>; support <b>point-in-time recovery</b> within that period. Example: recover to just before an accidental data modification.</p></div>
+      <div><h4>Manual DB snapshots</h4><p class="a">Backup of a DB instance at a <b>specific point in time</b>; retained and used to restore. Example: take one <b>before a major update</b>.</p></div>
+    </div>
+
+    <h3>High availability vs read scaling</h3>
+    <div class="vs">
+      <div><h4>Multi-AZ DB instance deployment</h4><p class="a">A <b>standby</b> in <b>another Availability Zone</b> with <b>automatic failover</b>. Purpose: <b>availability</b>.</p></div>
+      <div><h4>Read replicas</h4><p class="a"><b>Readable copies</b> of a source DB to <b>distribute read operations</b>. Purpose: apps with many queries.</p></div>
+    </div>
+    <div class="warn"><b>Trap:</b> the standby in a Multi-AZ <i>DB instance</i> deployment is for failover, not reads. Only <b>certain Multi-AZ DB cluster</b> configurations also give <b>readable secondary instances</b>. RDS can also change compute and storage as workload grows.</div>
+
+    <h3>RDS security (5)</h3>
+    <table>
+      <tr><th>Mechanism</th><th>Controls / protects</th></tr>
+      <tr><td>IAM policies</td><td class="a">Permissions for <b>managing RDS resources</b> via AWS services and APIs</td></tr>
+      <tr><td>VPC security groups</td><td class="a"><b>Network connections</b> allowed to reach DB instances</td></tr>
+      <tr><td>Encryption at rest</td><td class="a">Stored data, using <b>AWS KMS</b></td></tr>
+      <tr><td>Encryption in transit</td><td class="a">App-to-DB connections via <b>SSL/TLS</b></td></tr>
+      <tr><td>Database authentication</td><td class="a">Access to <b>database accounts</b>, using mechanisms of the chosen engine</td></tr>
+    </table>
+
+    <h3>RDS benefits (5)</h3>
+    <p class="a">Managed administration · Database engine flexibility · Scalability · High availability (Multi-AZ) · Data protection (backups, snapshots, encryption, access controls)</p>
+  </section>
+
+  <!-- DynamoDB -->
+  <section id="dynamodb">
+    <h2>Amazon DynamoDB</h2>
+    <p class="lead">A <b>fully managed NoSQL</b> database. Supports <b>key-value and document</b> models; items <b>need not have identical attributes</b>. Designed for <b>consistent, single-digit millisecond</b> responses. Used for web/mobile apps, <b>online gaming, IoT</b>, and fast access to large data.</p>
+
+    <h3>Data structure</h3>
+    <table>
+      <tr><th>Component</th><th>Meaning · slide example</th></tr>
+      <tr><td>Table</td><td class="a">Collection of related data; contains items · <b>Products</b></td></tr>
+      <tr><td>Item</td><td class="a">One record; one or more attributes; <b>uniquely identified by its primary key</b> · Product ID 104, Shirt</td></tr>
+      <tr><td>Attribute</td><td class="a">One piece of information (text, number, …) · <b>Price: 25, Color: Blue</b></td></tr>
+    </table>
+    <p>Online shopping example: each product is an item with product ID, name, price; <span class="a">some items have <b>extra attributes</b> (color, size) and others don't.</span></p>
+
+    <h3>Primary keys (2 types)</h3>
+    <div class="vs">
+      <div><h4>Simple primary key</h4><p class="a"><b>Partition key</b> only; <b>one attribute</b> identifies each item. e.g. Product ID: 104</p></div>
+      <div><h4>Composite primary key</h4><p class="a"><b>Partition key + sort key</b>; <b>two attributes</b> together. e.g. Customer ID (partition) + Order ID (sort): Customer 12 → Order 101 / Order 102</p></div>
+    </div>
+
+    <h3>Partitioning</h3>
+    <ul>
+      <li>Partition = <span class="a">a <b>storage allocation</b> holding part of a table's data</span></li>
+      <li>Where an item goes is decided by <span class="a">the <b>partition key value</b></span></li>
+      <li>DynamoDB manages partitions <span class="a"><b>automatically</b> and adds more as storage or throughput needs grow → keeps response times fast</span></li>
+    </ul>
+
+    <h3>Capacity modes</h3>
+    <div class="vs">
+      <div><h4>On-demand</h4><p class="a">Adjusts <b>automatically</b> to traffic; no capacity set in advance; <b>charged per request</b>. Best for <b>unpredictable</b> traffic.</p></div>
+      <div><h4>Provisioned</h4><p class="a">User <b>specifies read and write capacity</b>; DynamoDB <b>auto scaling</b> can adjust it to utilization targets. Best for <b>predictable</b> activity.</p></div>
+    </div>
+    <p class="muted">Scaling is subject to service quotas and partition-level limits.</p>
+
+    <h3>Availability and data protection (4)</h3>
+    <table>
+      <tr><th>Feature</th><th>What it does</th></tr>
+      <tr><td>Multi-AZ replication</td><td class="a">Automatically replicates across AZs <b>within a Region</b> (availability + durability)</td></tr>
+      <tr><td>Global tables</td><td class="a">Replicate across <b>selected Regions</b> for multi-Region access (users in different geographic regions)</td></tr>
+      <tr><td>On-demand backups</td><td class="a">User-created table backups to restore when needed</td></tr>
+      <tr><td>Point-in-time recovery (PITR)</td><td class="a"><b>Continuous</b> backups; restore to a point within up to <b>35 days</b></td></tr>
+    </table>
+
+    <h3>Security (4)</h3>
+    <table>
+      <tr><th>Mechanism</th><th>Detail</th></tr>
+      <tr><td>IAM policies</td><td class="a">Permissions for tables and database operations</td></tr>
+      <tr><td>Encryption at rest</td><td class="a"><b>Server-side encryption</b></td></tr>
+      <tr><td>Encryption in transit</td><td class="a"><b>HTTPS</b> connections</td></tr>
+      <tr><td>Fine-grained access control</td><td class="a">Restrict to <b>specific items or attributes</b> via IAM policy conditions</td></tr>
+    </table>
+
+    <h3>Benefits (6)</h3>
+    <p class="a">Flexible data structure · Fast performance (single-digit ms) · Automatic scaling · High availability (Multi-AZ + global tables) · Managed infrastructure · Data protection (encryption, access controls, backups, PITR)</p>
+  </section>
+
+  <!-- Redshift -->
+  <section id="redshift">
+    <h2>Amazon Redshift</h2>
+    <p class="lead">A <b>fully managed cloud data warehouse</b> for storing and analyzing large amounts of <b>structured and semi-structured</b> data. Uses <b>columnar storage</b> and <b>parallel processing</b>. Queried with <b>SQL</b>.</p>
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>Data warehouse</td><td class="a">A <b>centralized</b> system for <b>data analysis, reporting, and business intelligence</b>; optimized for <b>complex queries across large datasets</b> (unlike databases for everyday transactions).</td></tr>
+      <tr><td>Common uses</td><td class="a">Enterprise reporting, BI, big data analytics, analysis of data from multiple sources</td></tr>
+      <tr><td>Retail example</td><td class="a">Combine <b>sales records from many branches</b> to report on sales performance, product demand, purchasing trends</td></tr>
+    </table>
+
+    <h3>Deployment options</h3>
+    <div class="vs">
+      <div><h4>Provisioned clusters</h4><p class="a">Users <b>configure and manage</b> the computing capacity; a cluster's compute resources process queries.</p></div>
+      <div><h4>Redshift Serverless</h4><p class="a">AWS <b>automatically provisions and scales</b> capacity; less cluster management.</p></div>
+    </div>
+    <p class="muted">Both support analytics; they differ in <b>how computing resources are managed</b>.</p>
+
+    <h3>Massively parallel processing (MPP)</h3>
+    <p>Work is split into <span class="a">smaller tasks processed <b>simultaneously</b> across computing resources</span> instead of one resource running the whole query.</p>
+    <table>
+      <tr><th>Node</th><th>Role</th></tr>
+      <tr><td>Leader node</td><td class="a"><b>Receives</b> client queries, <b>develops execution plans</b>, <b>coordinates</b>, and <b>returns results</b></td></tr>
+      <tr><td>Compute nodes</td><td class="a"><b>Store and process data</b> by executing assigned tasks in parallel</td></tr>
+    </table>
+    <p>Flow: <span class="a">Client submits query → Leader node plans and coordinates → Compute nodes process in parallel</span>. In newer architectures (including Serverless), <span class="a">AWS manages more of the compute infrastructure</span>.</p>
+
+    <h3>Columnar vs row storage</h3>
+    <div class="vs">
+      <div><h4>Row storage</h4><p class="a">Stores the values of a <b>record together</b>: Record 1: A, 10, Jan · Record 2: B, 20, Feb</p></div>
+      <div><h4>Column storage</h4><p class="a">Organizes data <b>by column</b>: Product: A, B · Sales: 10, 20 · Month: Jan, Feb. A monthly-sales query reads only <b>Sales and Month</b>.</p></div>
+    </div>
+    <p>3 advantages of columnar storage: <span class="a"><b>reduced data reading</b>, <b>data compression</b> (similar values together), <b>improved analytical performance</b></span>.</p>
+
+    <h3>Scalability and data protection (5)</h3>
+    <table>
+      <tr><th>Feature</th><th>Detail</th></tr>
+      <tr><td>Scalable computing capacity</td><td class="a">Provisioned clusters adjust compute as workloads change</td></tr>
+      <tr><td>Managed storage</td><td class="a"><b>Separates storage from compute</b> (supported configs)</td></tr>
+      <tr><td>Automated snapshots</td><td class="a">Backups per configured <b>retention settings</b></td></tr>
+      <tr><td>Manual snapshots</td><td class="a">User-created point-in-time backups</td></tr>
+      <tr><td>Monitoring</td><td class="a">Observe cluster performance, utilization, database activity</td></tr>
+    </table>
+
+    <h3>Security (5)</h3>
+    <p class="a">IAM policies · VPC security groups (network connections to provisioned clusters) · Encryption at rest (AWS KMS) · Encryption in transit · <b>Database permissions</b> (access to tables and schemas)</p>
+
+    <h3>Use cases (3)</h3>
+    <table>
+      <tr><th>Use case</th><th>Meaning</th></tr>
+      <tr><td>Enterprise data warehousing</td><td class="a">Consolidate data from <b>multiple business systems</b> for reporting and decisions</td></tr>
+      <tr><td>Big data analytics</td><td class="a">Process large datasets to find <b>patterns, trends, relationships</b></td></tr>
+      <tr><td>SaaS analytics</td><td class="a">SaaS providers add reporting/analytics to their apps (e.g. usage across customers)</td></tr>
+    </table>
+    <h3>Benefits (5)</h3>
+    <p class="a">Analytical performance · Scalability · Managed infrastructure · Data protection · Business intelligence integration (SQL + reporting tools)</p>
+  </section>
+
+  <!-- Aurora -->
+  <section id="aurora">
+    <h2>Amazon Aurora</h2>
+    <p class="lead">A <b>fully managed relational</b> database for high <b>performance, scalability, and availability</b>; <b>MySQL- and PostgreSQL-compatible</b>; available <b>through Amazon RDS</b>. Automates provisioning, patching, backups, recovery, failure detection. Used for enterprise apps, e-commerce, transactional systems.</p>
+
+    <h3>DB cluster components (3)</h3>
+    <table>
+      <tr><th>Component</th><th>Role</th></tr>
+      <tr><td>Primary DB instance</td><td class="a">Handles <b>writes</b> (and also reads)</td></tr>
+      <tr><td>Aurora Replicas</td><td class="a">Additional instances for <b>reads</b>; distribute traffic</td></tr>
+      <tr><td>Cluster volume</td><td class="a"><b>Shared storage</b> that keeps data independently of the compute instances</td></tr>
+    </table>
+    <div class="tip"><b>Key difference:</b> traditional databases keep <b>separate storage per instance</b>; all Aurora instances in a cluster use the <b>same cluster volume</b>. Shopping example: primary processes orders and updates inventory; replicas serve product searches.</div>
+
+    <h3>Storage and scalability (4) + Serverless</h3>
+    <table>
+      <tr><th>Feature</th><th>Detail</th></tr>
+      <tr><td>Automatic storage scaling</td><td class="a">Storage grows as data grows (supported configs)</td></tr>
+      <tr><td>Distributed storage</td><td class="a">Data across <b>multiple storage nodes</b> for performance and durability</td></tr>
+      <tr><td>Read scalability</td><td class="a">Aurora Replicas take extra reads</td></tr>
+      <tr><td>Compute scalability</td><td class="a">Change <b>DB instance classes</b></td></tr>
+      <tr><td>Aurora Serverless</td><td class="a">Automatically adjusts <b>compute capacity</b> with demand; good for <b>variable or unpredictable</b> workloads</td></tr>
+    </table>
+
+    <h3>High availability and durability</h3>
+    <p>By default: <span class="a"><b>six copies</b> of data across <b>three Availability Zones</b> in one Region</span>.</p>
+    <table>
+      <tr><th>Feature</th><th>Detail</th></tr>
+      <tr><td>Multi-AZ storage replication</td><td class="a">Copies across three AZs for durability</td></tr>
+      <tr><td>Automatic failure detection</td><td class="a">Monitors resources and identifies failures</td></tr>
+      <tr><td>Automatic failover</td><td class="a"><b>Promotes an Aurora Replica</b> to primary when the primary fails</td></tr>
+      <tr><td>Storage self-healing</td><td class="a">Detects and <b>repairs</b> certain storage failures automatically</td></tr>
+      <tr><td>Redo logs (slide)</td><td class="a">Help Aurora <b>recover data after a failure</b></td></tr>
+    </table>
+
+    <h3>Backup and recovery (3)</h3>
+    <p class="a">Automated backups (continuous, configured retention) · Point-in-time recovery (within retention period) · Manual <b>DB cluster</b> snapshots</p>
+    <h3>Security (5)</h3>
+    <p class="a">IAM policies · VPC security groups · Encryption at rest (AWS KMS) · Encryption in transit (SSL/TLS) · Database authentication</p>
+    <h3>Benefits (6)</h3>
+    <p class="a">High performance · Database compatibility (MySQL/PostgreSQL) · Automatic scalability · High availability · Managed infrastructure · Data protection</p>
+  </section>
+
+  <!-- DB comparison -->
+  <section id="db-compare">
+    <h2>Database services side by side</h2>
+    <div class="vs">
+      <div><h4>RDS</h4><p class="a">Relational · 6 engines · DB instance · Multi-AZ standby + read replicas · KMS + SSL/TLS · automated backups + manual DB snapshots</p></div>
+      <div><h4>DynamoDB</h4><p class="a">NoSQL key-value/document · table/item/attribute · partition (+ sort) key · on-demand vs provisioned · server-side encryption + HTTPS · PITR 35 days, global tables</p></div>
+    </div>
+    <div class="vs" style="margin-top:10px">
+      <div><h4>Redshift</h4><p class="a">Data warehouse · analytics/BI via SQL · leader + compute nodes (MPP) · columnar storage · provisioned clusters vs Serverless · database permissions</p></div>
+      <div><h4>Aurora</h4><p class="a">Cloud-optimized relational (MySQL/PostgreSQL) · cluster = primary + replicas + shared cluster volume · 6 copies / 3 AZs · replica promoted on failure · Aurora Serverless</p></div>
+    </div>
+    <h3>Matching table: backups</h3>
+    <table>
+      <tr><th>Service</th><th>Backup features</th></tr>
+      <tr><td>RDS</td><td class="a">Automated backups (PITR within retention) · manual DB snapshots</td></tr>
+      <tr><td>DynamoDB</td><td class="a">On-demand backups · PITR (up to 35 days)</td></tr>
+      <tr><td>Redshift</td><td class="a">Automated snapshots · manual snapshots</td></tr>
+      <tr><td>Aurora</td><td class="a">Automated backups · PITR · manual DB cluster snapshots</td></tr>
+    </table>
+    <h3>Matching table: encryption</h3>
+    <table>
+      <tr><th>Service</th><th>At rest · In transit</th></tr>
+      <tr><td>RDS / Aurora</td><td class="a">AWS KMS · SSL/TLS</td></tr>
+      <tr><td>DynamoDB</td><td class="a">Server-side encryption · HTTPS</td></tr>
+      <tr><td>Redshift</td><td class="a">AWS KMS · encrypted client connections</td></tr>
+    </table>
+    <div class="tip"><b>Serverless trio:</b> Redshift Serverless (warehouse capacity), Aurora Serverless (DB compute), DynamoDB on-demand (request-based capacity). All three remove manual capacity planning.</div>
+  </section>
+
+  <!-- ===================== MODULE 09 ===================== -->
+  <section id="m09">
+    <h2>09 · Cloud Architecture: the big picture</h2>
+    <p class="lead">Cloud architecture = how cloud resources are <b>designed, configured, and organized</b> to support an application's intended functions. What matters is how services <b>interact, respond to failures, and handle changing workloads</b>.</p>
+    <p>Decisions balance: <span class="a">operational requirements, security, reliability, performance, cost, and environmental impact</span>.</p>
+    <p>3 topics: <span class="a">AWS Well-Architected Framework · Reliability and High Availability · AWS Trusted Advisor</span></p>
+  </section>
+
+  <section id="waf">
+    <h2>AWS Well-Architected Framework</h2>
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>Well-Architected Framework</td><td class="a">Principles and best practices for <b>designing, operating, and evaluating</b> workloads in the AWS Cloud; a consistent way to find architectural risks.</td></tr>
+      <tr><td>Workload</td><td class="a">A collection of resources and application components that together deliver a <b>business capability</b>. e.g. online enrollment = registration + record management + payment processing.</td></tr>
+      <tr><td>AWS CAF vs WAF</td><td class="a"><b>CAF</b> guides an organization through <b>cloud adoption</b>; <b>WAF</b> focuses on the <b>architectural quality of individual workloads</b>.</td></tr>
+    </table>
+
+    <h3>6 general design principles</h3>
+    <table>
+      <tr><th>Principle</th><th>Meaning</th></tr>
+      <tr><td>Stop guessing capacity needs</td><td class="a">Base capacity on <b>actual measurements</b> and utilization data</td></tr>
+      <tr><td>Test systems at production scale</td><td class="a">Test in an environment that matches <b>real production conditions</b></td></tr>
+      <tr><td>Automate with architectural experimentation in mind</td><td class="a"><b>Repeatable automated</b> configurations to try alternatives and avoid inconsistencies</td></tr>
+      <tr><td>Consider evolutionary architectures</td><td class="a">Change <b>incrementally</b> without rebuilding everything</td></tr>
+      <tr><td>Drive architectures using data</td><td class="a">Use performance measurements and <b>operational records</b> to evaluate decisions</td></tr>
+      <tr><td>Improve through game days</td><td class="a"><b>Controlled simulations</b> of incidents/failures (e.g. kill an app server) to test recovery</td></tr>
+    </table>
+
+    <h3>6 pillars: practices and the handout's example</h3>
+    <table>
+      <tr><th>Pillar</th><th>Focus · practices · example</th></tr>
+      <tr><td>Operational excellence</td><td class="a">Operate effectively, improve from experience, change safely · operations as <b>code/automation</b>, <b>frequent, small, reversible changes</b>, refine procedures, anticipate failure, learn from events · <b>Example:</b> deployment supports <b>rollback</b> to the previous version</td></tr>
+      <tr><td>Security</td><td class="a">Built-in protection across the lifecycle · <b>least privilege</b> identity, <b>traceability</b>, controls at <b>multiple layers</b>, automated security, protect data in storage and transmission, <b>reduce direct human access</b>, prepare for incidents · <b>Example:</b> DB accepts connections <b>only from authorized app components</b></td></tr>
+      <tr><td>Reliability</td><td class="a">Perform correctly and consistently; withstand and recover · <b>automatic recovery</b>, <b>test recovery</b>, distribute functions across resources, monitor to set capacity, <b>automate infrastructure changes</b> · <b>Example:</b> move from a <b>single server</b> to multiple servers</td></tr>
+      <tr><td>Performance efficiency</td><td class="a">Meet performance needs, use resources efficiently, re-review as tech changes · measure workloads, review with new tech, <b>performance tests for bottlenecks</b>, evaluate changes, weigh trade-offs · <b>Example:</b> add <b>caching</b> to cut repeated DB requests</td></tr>
+      <tr><td>Cost optimization</td><td class="a">Expenses appropriate for <b>business value</b> · measure cost per component, compare spend with output, find unnecessary expenses, compare configs and <b>pricing options</b>, review as requirements change · <b>Example:</b> cost <b>per customer transaction</b></td></tr>
+      <tr><td>Sustainability</td><td class="a">Minimize <b>environmental impact</b> · evaluate impact, set sustainability objectives, <b>maximize utilization</b>, efficient technologies, <b>reduce downstream consumption</b>, review for improvements · <b>Example:</b> <b>compress files</b> before transmission</td></tr>
+    </table>
+    <div class="tip"><b>Mnemonic for the pillars:</b> <b>O</b>ld <b>S</b>ailors <b>R</b>arely <b>P</b>ay <b>C</b>ash <b>S</b>ales → Operational excellence, Security, Reliability, Performance efficiency, Cost optimization, Sustainability.</div>
+
+    <h3>AWS Well-Architected Tool (WA Tool): 5-step review</h3>
+    <ol class="a">
+      <li><b>Define the workload</b></li>
+      <li><b>Conduct the architectural review</b> (answer pillar-based questions)</li>
+      <li><b>Identify architectural risks</b></li>
+      <li><b>Develop an improvement plan</b></li>
+      <li><b>Track architectural improvements</b> (milestones, later reviews)</li>
+    </ol>
+    <p>Cost: <span class="a">available in the Management Console at <b>no additional charge</b>; the resources used for improvements may cost money.</span> Example findings for an enrollment system: <span class="a">no tested recovery procedures, excessive DB permissions, inefficient resource configurations.</span></p>
+  </section>
+
+  <section id="ha">
+    <h2>Reliability and High Availability</h2>
+    <p class="lead">Failures can interrupt operations, hurt user experience, and cause financial losses. Set requirements based on how important the workload is.</p>
+
+    <div class="vs">
+      <div><h4>Reliability</h4><p class="a">Performs intended functions <b>correctly and consistently</b> over a specified period under specified conditions. Measured by <b>MTBF</b>.</p></div>
+      <div><h4>Availability</h4><p class="a">The <b>proportion of time</b> a system is operational and can do its job. Expressed as a <b>percentage</b>.</p></div>
+    </div>
+
+    <h3>Formulas</h3>
+    <table>
+      <tr><th>Formula</th><th>Handout example</th></tr>
+      <tr><td>MTBF = Total operating time ÷ Number of failures</td><td class="a">1,200 h ÷ 3 = <b>400 hours</b>. Higher MTBF = failures less frequent.</td></tr>
+      <tr><td>Availability = Uptime ÷ (Uptime + Downtime) × 100</td><td class="a">720 h observed, 6 h down → 714 ÷ 720 × 100 = <b>99.17%</b></td></tr>
+    </table>
+    <div class="warn"><b>Reliability ≠ availability:</b> a system with <b>occasional failures</b> can still have <b>high availability</b> if it <b>recovers quickly</b>. A system that <b>rarely fails</b> can have <b>lower availability</b> if recovery takes long.</div>
+
+    <h3>High availability and the nines</h3>
+    <p>HA = <span class="a">an architectural design that <b>minimizes service interruptions</b> and keeps high operational readiness; reduces the impact of failures and restores operations within an acceptable time.</span></p>
+    <table>
+      <tr><th>Availability</th><th>Nines · max downtime per year (365 days)</th></tr>
+      <tr><td>99%</td><td class="a">Two nines · <b>3 days, 15 h, 36 min</b></td></tr>
+      <tr><td>99.9%</td><td class="a">Three nines · <b>8 h, 46 min</b></td></tr>
+      <tr><td>99.95%</td><td class="a">— (no nines name) · <b>4 h, 23 min</b></td></tr>
+      <tr><td>99.99%</td><td class="a">Four nines · <b>52 min, 34 s</b></td></tr>
+      <tr><td>99.999%</td><td class="a">Five nines · <b>5 min, 15 s</b></td></tr>
+    </table>
+    <div class="tip"><b>Pattern:</b> each extra nine cuts downtime to about one-tenth: ~3.6 days → ~8.8 h → ~53 min → ~5 min. Don't assume every app needs five nines.</div>
+
+    <h3>3 factors that influence availability</h3>
+    <table>
+      <tr><th>Factor</th><th>Meaning · example</th></tr>
+      <tr><td>Fault tolerance</td><td class="a">Keeps working despite component failure; relies on <b>redundancy</b> (extra components that take over) · two app servers; the survivor needs <b>sufficient capacity</b></td></tr>
+      <tr><td>Scalability</td><td class="a">Handles growing demand with acceptable performance; prevents overload, <b>but does not guarantee availability alone</b> · enrollment system survives peak registration</td></tr>
+      <tr><td>Recoverability</td><td class="a">Restores functions after disruption through <b>processes, policies, procedures</b>; measured by <b>RTO and RPO</b></td></tr>
+    </table>
+
+    <h3>RTO vs RPO</h3>
+    <div class="vs">
+      <div><h4>RTO (Recovery Time Objective)</h4><p class="a">Maximum acceptable <b>period of service interruption</b>. Timeline: from disruption → service restored. Example: <b>2 hours</b>.</p></div>
+      <div><h4>RPO (Recovery Point Objective)</h4><p class="a">Maximum acceptable <b>data loss</b>, expressed as time. Timeline: last recoverable data → disruption (data loss window). Example: <b>15 minutes</b>.</p></div>
+    </div>
+    <div class="tip"><b>Hook:</b> RT<b>O</b> = <b>T</b>ime to get back up. RP<b>O</b> = <b>P</b>oint you roll back to (how much data you lose).</div>
+
+    <h3>Designing for HA (5 practices)</h3>
+    <table>
+      <tr><th>Practice</th><th>Meaning</th></tr>
+      <tr><td>Eliminate single points of failure</td><td class="a">Find components whose failure would stop the whole workload; add alternatives</td></tr>
+      <tr><td>Distribute workload components</td><td class="a">Spread critical parts across <b>independent failure boundaries</b></td></tr>
+      <tr><td>Implement health checks</td><td class="a">Monitor component condition to detect failures</td></tr>
+      <tr><td>Automate failover</td><td class="a">Redirect operations to available components on failure</td></tr>
+      <tr><td>Test recovery mechanisms</td><td class="a">Verify recovery meets the established objectives</td></tr>
+    </table>
+    <p>Figure 1: <span class="a">single server → whole app down if it fails. Redundant: <b>Users → load balancer → Server A / Server B</b>; the LB sends requests to the surviving server (if it has enough capacity).</span></p>
+
+    <h3>Availability vs cost trade-offs</h3>
+    <p>Higher availability needs <span class="a">more resources, redundancy, monitoring, and recovery capabilities → more cost and complexity</span>. Internal reporting system: <span class="a">can tolerate hours of downtime</span>. Payment processing: <span class="a">needs a higher target (customers can't complete transactions)</span>.</p>
+    <p>5 considerations: <span class="a">workload importance · acceptable interruption length · acceptable data loss · financial/operational consequences of downtime · cost of extra components</span></p>
+  </section>
+
+  <section id="ta">
+    <h2>AWS Trusted Advisor</h2>
+    <p class="lead">Evaluates your <b>actual AWS resources and configurations</b> against best practices and gives <b>recommendations</b> (utilization, security, performance, reliability). WAF = guidance for decisions; Trusted Advisor = checks on what you're running.</p>
+
+    <h3>6 check categories</h3>
+    <table>
+      <tr><th>Category</th><th>What it flags · handout example</th></tr>
+      <tr><td>Cost optimization</td><td class="a">Unnecessary expenses · EC2 instances with consistently <b>low</b> utilization → stop or resize</td></tr>
+      <tr><td>Performance</td><td class="a">Things hurting responsiveness · instances with consistently <b>high</b> utilization → adjust capacity</td></tr>
+      <tr><td>Security</td><td class="a">Exposure to unauthorized access · security group with <b>unrestricted access</b> to ports</td></tr>
+      <tr><td>Fault tolerance</td><td class="a">Ability to withstand disruptions · DB lacking <b>redundancy or backups</b></td></tr>
+      <tr><td>Service limits</td><td class="a">Usage vs <b>service quotas</b> · approaching a quota → request an increase</td></tr>
+      <tr><td>Operational excellence</td><td class="a">Management/operation improvements · unresolved <b>high-risk issues from a Well-Architected review</b></td></tr>
+    </table>
+    <p>Service quota = <span class="a">the maximum number or amount of resources or operations permitted under applicable service conditions.</span></p>
+
+    <h3>Check statuses</h3>
+    <table>
+      <tr><th>Indicator</th><th>Meaning</th></tr>
+      <tr><td>Green</td><td class="a">No problems detected (by <b>that check only</b>)</td></tr>
+      <tr><td>Yellow</td><td class="a"><b>Investigation</b> recommended</td></tr>
+      <tr><td>Red</td><td class="a"><b>Action</b> recommended</td></tr>
+      <tr><td>Excluded items</td><td class="a">Resources <b>intentionally excluded</b> from results</td></tr>
+    </table>
+    <div class="warn"><b>Green ≠ whole environment is fine.</b> And yellow/red ≠ "fix immediately": evaluate against workload requirements and organizational policies.</div>
+
+    <h3>Parts of a check (5)</h3>
+    <table>
+      <tr><th>Part</th><th>Meaning</th></tr>
+      <tr><td>Check description</td><td class="a">Purpose and conditions evaluated</td></tr>
+      <tr><td>Alert criteria</td><td class="a">Conditions that set the status</td></tr>
+      <tr><td>Affected resources</td><td class="a">Resources tied to the findings</td></tr>
+      <tr><td>Recommended action</td><td class="a">Possible steps to fix it</td></tr>
+      <tr><td>Additional resources</td><td class="a">Links to AWS documentation</td></tr>
+    </table>
+    <p>Sample: <b>Low Utilization Amazon EC2 Instances</b> · <span class="a">Category: Cost Optimization · Status: Investigation recommended · Affected: Application Server 03 · Action: review whether to resize, stop, or terminate. <b>But</b> it may be a <b>standby for high availability</b>, so evaluate in context.</span></p>
+
+    <h3>Using Trusted Advisor (6 steps)</h3>
+    <ol class="a">
+      <li>Access Trusted Advisor (via Management Console)</li>
+      <li>Review the check summary</li>
+      <li>Select a specific check</li>
+      <li>Evaluate the recommended action</li>
+      <li>Implement necessary improvements</li>
+      <li>Review updated results</li>
+    </ol>
+    <ul>
+      <li>It <span class="a">recommends; it does <b>not</b> automatically fix everything. The organization implements changes.</span></li>
+      <li>Access needs <span class="a">appropriate <b>IAM permissions</b></span>.</li>
+      <li>Available checks depend on the <span class="a"><b>AWS Support plan</b>. Basic Support = <b>limited selection</b>; eligible paid plans = broader checks + <b>automatic check updates</b> + <b>programmatic access</b>.</span></li>
+      <li>Availability and refresh frequency vary → <span class="a">review the latest results before deciding.</span></li>
+    </ul>
+  </section>
+
+  <!-- ===================== MODULE 10 ===================== -->
+  <section id="m10">
+    <h2>10 · Automatic Scaling and Monitoring: the big picture</h2>
+    <div class="vs">
+      <div><h4>Elastic Load Balancing</h4><p class="a"><b>Distributes</b> traffic and checks target health</p></div>
+      <div><h4>Amazon CloudWatch</h4><p class="a"><b>Monitors</b> conditions: metrics, alarms, actions, dashboards</p></div>
+    </div>
+    <div class="vs" style="margin-top:10px">
+      <div><h4>Amazon EC2 Auto Scaling</h4><p class="a"><b>Adjusts</b> (maintains and changes) instance capacity</p></div>
+      <div><h4>Together</h4><p class="a">They respond to changing workload demand: ELB → CloudWatch → Auto Scaling</p></div>
+    </div>
+  </section>
+
+  <section id="elb">
+    <h2>Load Balancing and Elastic Load Balancing</h2>
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>Load balancing</td><td class="a">Distributing incoming application or network traffic across <b>multiple computing resources</b> so no single server is overwhelmed (e.g. enrollment requests across app servers).</td></tr>
+      <tr><td>Elastic Load Balancing (ELB)</td><td class="a">AWS service that <b>automatically distributes</b> traffic across <b>registered targets</b> in <b>one or more AZs</b>; adjusts <b>its own capacity</b>; improves availability, scalability, fault tolerance.</td></tr>
+      <tr><td>Possible targets</td><td class="a">EC2 instances, containers, IP addresses, Lambda functions (depends on LB type)</td></tr>
+    </table>
+
+    <h3>Load balancer types</h3>
+    <table>
+      <tr><th>Type</th><th>OSI layer · traffic · best for · example</th></tr>
+      <tr><td>Application Load Balancer (ALB)</td><td class="a"><b>Layer 7</b> (application) · <b>HTTP/HTTPS</b>, routes by <b>URL path, hostname, HTTP header</b> · web apps, microservices, containers · e-commerce: browsing vs payment to different server groups</td></tr>
+      <tr><td>Network Load Balancer (NLB)</td><td class="a"><b>Layer 4</b> (transport) · <b>TCP, UDP, TLS</b> · high throughput, <b>low latency</b>, <b>static IP</b>, sudden traffic changes · multiplayer <b>game servers</b></td></tr>
+      <tr><td>Gateway Load Balancer (GWLB)</td><td class="a"><b>Layer 3 gateway + Layer 4</b> balancing · <b>virtual network appliances</b> that inspect/process traffic · distribute across <b>virtual firewalls</b></td></tr>
+      <tr><td>Classic Load Balancer (CLB)</td><td class="a"><b>Previous generation</b>; basic L7 and L4 balancing; AWS recommends <b>migrating</b> to current types</td></tr>
+    </table>
+    <div class="tip"><b>Layer hook:</b> <b>A</b>LB = <b>A</b>pplication = 7 (top). <b>N</b>LB = 4 (transport, TCP/UDP). <b>G</b>WLB = <b>G</b>ateway = 3 + 4. Three current-generation types; Classic is old.</div>
+
+    <h3>5 ELB components</h3>
+    <table>
+      <tr><th>Component</th><th>Role</th></tr>
+      <tr><td>Load balancer</td><td class="a">Receives client traffic, distributes to registered targets</td></tr>
+      <tr><td>Listener</td><td class="a">Checks for connection requests using a configured <b>protocol and port</b></td></tr>
+      <tr><td>Target group</td><td class="a">Logical <b>collection of registered resources</b> traffic can go to</td></tr>
+      <tr><td>Target</td><td class="a">Individual resource processing requests (e.g. an EC2 instance)</td></tr>
+      <tr><td>Health check</td><td class="a">Periodically evaluates whether a target can process requests</td></tr>
+    </table>
+
+    <h3>How ELB works (5 steps)</h3>
+    <ol class="a">
+      <li>Receive incoming traffic</li>
+      <li>Check incoming connections (listener: protocol + port)</li>
+      <li>Determine the appropriate target group (routing configuration)</li>
+      <li>Distribute traffic to registered targets</li>
+      <li>Monitor target health (periodic health checks)</li>
+    </ol>
+    <p>Figure 1 (HTTPS listener, two AZs): <span class="a">when Instance 2 is unhealthy, the LB <b>stops sending it new requests</b>; healthy instances continue. Once healthy again it becomes <b>eligible for traffic</b>. Behavior can differ when <b>all</b> targets are unhealthy.</span></p>
+
+    <h3>6 ELB use cases</h3>
+    <table>
+      <tr><th>Use case</th><th>Detail</th></tr>
+      <tr><td>High availability and fault tolerance</td><td class="a">Healthy resources across multiple AZs</td></tr>
+      <tr><td>Containerized applications</td><td class="a">Auto register/deregister containers via <b>Amazon ECS</b></td></tr>
+      <tr><td>Elasticity and scalability</td><td class="a">Spread traffic to instances launched by <b>EC2 Auto Scaling</b></td></tr>
+      <tr><td>Virtual Private Cloud (VPC)</td><td class="a"><b>Internet-facing</b> (public) and <b>internal</b> (private) load balancers</td></tr>
+      <tr><td>Hybrid environments</td><td class="a">AWS + <b>on-premises</b> resources with network connectivity</td></tr>
+      <tr><td>Serverless applications</td><td class="a">ALB routes HTTP/HTTPS to <b>Lambda functions</b></td></tr>
+    </table>
+  </section>
+
+  <section id="cw">
+    <h2>Amazon CloudWatch</h2>
+    <p class="lead">A <b>monitoring and observability</b> service that collects and analyzes operational data: visibility into utilization, performance, and health.</p>
+    <p>4 things it lets you do: <span class="a">collect/track standard and custom <b>metrics</b> · set <b>alarms</b> · send <b>notifications or automated actions</b> · visualize with <b>dashboards</b></span></p>
+
+    <h3>Metrics</h3>
+    <p>Metric = <span class="a">a measurable variable representing a characteristic of a resource or application <b>over time</b>.</span></p>
+    <div class="vs">
+      <div><h4>Standard metrics</h4><p class="a">Provided by AWS services: EC2 CPU utilization, LB request counts, DynamoDB consumed capacity</p></div>
+      <div><h4>Custom metrics</h4><p class="a">Defined and <b>published by users</b>, e.g. successful student registrations per minute</p></div>
+    </div>
+    <table>
+      <tr><th>Metric (service)</th><th>Measures</th></tr>
+      <tr><td>CPUUtilization (EC2)</td><td class="a">% of allocated CPU capacity in use</td></tr>
+      <tr><td>NetworkIn (EC2)</td><td class="a">Bytes received through network interfaces</td></tr>
+      <tr><td>RequestCount (ALB)</td><td class="a">Requests for which the LB could <b>select a target</b></td></tr>
+      <tr><td>TargetResponseTime (ALB)</td><td class="a">Time from request <b>leaving the LB</b> until the target <b>starts returning response headers</b></td></tr>
+      <tr><td>HealthyHostCount (ALB)</td><td class="a">Number of <b>healthy</b> registered targets</td></tr>
+    </table>
+
+    <h3>Alarm configuration (7 settings)</h3>
+    <table>
+      <tr><th>Setting</th><th>Meaning</th></tr>
+      <tr><td>Namespace and dimension</td><td class="a">Metric category + specific resource characteristics</td></tr>
+      <tr><td>Metric</td><td class="a">The variable to monitor (e.g. CPUUtilization)</td></tr>
+      <tr><td>Statistic</td><td class="a">How data is summarized: <b>average, minimum, maximum, sum</b></td></tr>
+      <tr><td>Period</td><td class="a">Time interval of aggregation</td></tr>
+      <tr><td>Threshold</td><td class="a">Value + comparison condition</td></tr>
+      <tr><td>Evaluation settings</td><td class="a">Number of evaluation periods and breaching data points needed for ALARM</td></tr>
+      <tr><td>Action</td><td class="a">Response tied to an alarm state</td></tr>
+    </table>
+
+    <h3>Alarm states (3)</h3>
+    <table>
+      <tr><th>State</th><th>Meaning</th></tr>
+      <tr><td>OK</td><td class="a">Metric does <b>not</b> satisfy the alarm condition</td></tr>
+      <tr><td>ALARM</td><td class="a">Metric <b>satisfies</b> the alarm condition</td></tr>
+      <tr><td>INSUFFICIENT_DATA</td><td class="a">Not enough information. <b>Not necessarily a failure</b>: new alarm without data, or resource stopped publishing.</td></tr>
+    </table>
+
+    <h3>Worked example: "High CPU Utilization" alarm</h3>
+    <table>
+      <tr><th>Setting</th><th>Value</th></tr>
+      <tr><td>Namespace / Metric</td><td class="a">AWS/EC2 / CPUUtilization</td></tr>
+      <tr><td>Dimension</td><td class="a">InstanceId</td></tr>
+      <tr><td>Statistic / Period</td><td class="a">Average / 5 minutes</td></tr>
+      <tr><td>Threshold</td><td class="a">Greater than 80%</td></tr>
+      <tr><td>Evaluation periods / Datapoints to alarm</td><td class="a">3 / 3 out of 3</td></tr>
+      <tr><td>Missing data treatment</td><td class="a">Missing</td></tr>
+      <tr><td>Action</td><td class="a">Amazon SNS notification on entering ALARM</td></tr>
+    </table>
+    <p>Result: <span class="a">ALARM only after average CPU &gt; 80% for <b>three consecutive 5-minute periods</b>, so brief spikes don't trigger it.</span></p>
+
+    <h3>Alarm actions (3 kinds)</h3>
+    <table>
+      <tr><th>Action</th><th>Detail</th></tr>
+      <tr><td>Amazon SNS</td><td class="a">Messaging service; alarm publishes to an <b>SNS topic</b> → subscribed admins get alerts</td></tr>
+      <tr><td>Amazon EC2 actions</td><td class="a"><b>Stop, terminate, reboot, recover</b> (e.g. recover on system status check failure)</td></tr>
+      <tr><td>EC2 Auto Scaling actions</td><td class="a">Trigger a <b>scaling policy</b> (e.g. launch instances when group CPU is high)</td></tr>
+    </table>
+    <p class="muted">Actions depend on configuration and don't necessarily happen at the same time.</p>
+
+    <h3>Event-based monitoring</h3>
+    <div class="vs">
+      <div><h4>Metric alarm</h4><p class="a">Evaluates <b>measured values</b> against conditions (e.g. CPU &gt; 80%)</p></div>
+      <div><h4>Event (Amazon EventBridge)</h4><p class="a">Responds to an <b>occurrence or change</b> (e.g. instance running → stopped). EventBridge (extends <b>CloudWatch Events</b>) routes events to targets by <b>rules</b>, e.g. SNS notice when an instance stops.</p></div>
+    </div>
+  </section>
+
+  <section id="asg">
+    <h2>Amazon EC2 Auto Scaling</h2>
+    <p class="lead">Helps maintain availability by <b>automatically adding or removing EC2 instances</b> based on user-defined conditions.</p>
+    <p>4 abilities: <span class="a">maintain desired number of instances · detect and replace unhealthy instances · distribute instances across AZs · cut costs of underutilized resources</span></p>
+
+    <h3>Why scale?</h3>
+    <div class="vs">
+      <div><h4>Overprovisioning</h4><p class="a">More resources than needed → capacity available but <b>unnecessary expenses</b></p></div>
+      <div><h4>Underprovisioning</h4><p class="a">Too few resources → <b>slow responses</b>, reduced performance, <b>service interruptions</b></p></div>
+    </div>
+    <p>Automatic scaling <span class="a">adjusts capacity to established conditions and shrinks the gap between capacity and demand, but new instances still need <b>time to launch and initialize</b>.</span></p>
+
+    <h3>Auto Scaling group (ASG)</h3>
+    <p>ASG = <span class="a">a logical collection of EC2 instances managed as a <b>single unit</b> through shared configurations and scaling policies.</span></p>
+    <table>
+      <tr><th>Capacity</th><th>Meaning · example</th></tr>
+      <tr><td>Minimum</td><td class="a">Lowest number to maintain · <b>2</b></td></tr>
+      <tr><td>Desired</td><td class="a">Target number right now · <b>3</b> (can change between min and max)</td></tr>
+      <tr><td>Maximum</td><td class="a">Highest number allowed · <b>6</b></td></tr>
+    </table>
+
+    <h3>Scale out / in vs scale up</h3>
+    <div class="vs">
+      <div><h4>Horizontal (scale out / scale in)</h4><p class="a">Change the <b>number</b> of resources. Out = <b>launch</b> instances (3 → 5); in = <b>terminate</b> unneeded ones (3 → 2). EC2 Auto Scaling <b>primarily</b> does this.</p></div>
+      <div><h4>Vertical</h4><p class="a">Change the <b>capacity of one resource</b>: more CPU or memory on the same instance.</p></div>
+    </div>
+
+    <h3>Launch templates</h3>
+    <p>Launch template = <span class="a">reusable configuration settings Auto Scaling uses to launch instances consistently.</span></p>
+    <table>
+      <tr><th>Setting</th><th>Specifies</th></tr>
+      <tr><td>AMI</td><td class="a">Operating system and software configuration</td></tr>
+      <tr><td>Instance type</td><td class="a">Compute, memory, networking capabilities</td></tr>
+      <tr><td>Key pair</td><td class="a">Secure instance access</td></tr>
+      <tr><td>Security groups</td><td class="a">Allowed inbound/outbound traffic</td></tr>
+      <tr><td>IAM instance profile</td><td class="a">IAM role so apps can access AWS resources</td></tr>
+      <tr><td>Amazon EBS volumes</td><td class="a">Storage configuration</td></tr>
+      <tr><td>User data</td><td class="a">Commands/scripts run at initialization</td></tr>
+    </table>
+    <div class="warn"><b>Launch configurations</b> (older): <b>cannot be modified</b> after creation, <b>no newer instance types</b>, and accounts created <b>on or after October 1, 2024</b> cannot create them. AWS recommends <b>launch templates</b>.</div>
+
+    <h3>5 scaling methods</h3>
+    <table>
+      <tr><th>Method</th><th>Meaning · example</th></tr>
+      <tr><td>Maintain current instance levels</td><td class="a">No policies; <b>replace unhealthy</b> instances to keep desired count · always 3 instances for an internal app</td></tr>
+      <tr><td>Manual scaling</td><td class="a">User <b>directly edits</b> capacity settings · admin raises desired 3 → 5 before performance testing</td></tr>
+      <tr><td>Scheduled scaling</td><td class="a">Change at <b>specified dates and times</b>; predictable schedules · more capacity before business hours, less after</td></tr>
+      <tr><td>Dynamic scaling</td><td class="a">Respond to <b>monitored metrics</b> via scaling policies · <b>unexpected</b> spike in shopping traffic</td></tr>
+      <tr><td>Predictive scaling</td><td class="a"><b>Forecast</b> from <b>historical data</b>; launch before anticipated demand · food delivery lunch/dinner peaks</td></tr>
+    </table>
+    <div class="tip"><b>Predictive + dynamic</b> together cover both anticipated and unexpected changes.</div>
+
+    <h3>3 dynamic scaling policies</h3>
+    <table>
+      <tr><th>Policy</th><th>Meaning · example</th></tr>
+      <tr><td>Target tracking</td><td class="a">Keep a metric <b>near a target value</b> · average CPU at ~50%. <b>AWS recommends</b> it for most workloads.</td></tr>
+      <tr><td>Step scaling</td><td class="a">Adjustment size <b>varies with how far</b> the threshold is breached · higher CPU → more instances. Gives <b>greater control</b>.</td></tr>
+      <tr><td>Simple scaling</td><td class="a"><b>One predefined adjustment</b>, then a <b>cooldown period</b> · add one instance when CPU passes the threshold</td></tr>
+    </table>
+
+    <h3>Integrated enrollment scenario</h3>
+    <table>
+      <tr><th>Setting</th><th>Value</th></tr>
+      <tr><td>Capacity</td><td class="a">Min 2 · initial desired 3 · max 6</td></tr>
+      <tr><td>Metric · policy · LB</td><td class="a">Average CPU of the ASG · <b>step scaling</b> · <b>Application Load Balancer</b></td></tr>
+      <tr><td>Scale out</td><td class="a">CPU <b>&gt; 70%</b> for one 5-minute period → <b>+1</b> instance</td></tr>
+      <tr><td>Scale in</td><td class="a">CPU <b>&lt; 30%</b> for <b>three consecutive</b> 5-minute periods → <b>−1</b> instance</td></tr>
+    </table>
+    <h3>Scale-out process (7 steps)</h3>
+    <ol class="a">
+      <li><b>ELB</b> distributes requests across healthy instances</li>
+      <li><b>CloudWatch</b> collects and evaluates CPU utilization</li>
+      <li>CloudWatch <b>alarm triggers the scaling policy</b></li>
+      <li><b>Auto Scaling</b> increases desired capacity and launches an instance from the <b>launch template</b></li>
+      <li>Auto Scaling <b>registers</b> the instance with the target group</li>
+      <li>ELB <b>health-checks</b> it, then sends traffic once healthy</li>
+      <li>CloudWatch <b>continues monitoring</b></li>
+    </ol>
+    <p>Scale in: <span class="a">reduce desired capacity → <b>deregister</b> the instance from the target group → <b>terminate</b> it; the remaining healthy instances keep serving.</span></p>
+  </section>
+
+  <!-- ===================== COMMONLY CONFUSED ===================== -->
+  <section id="confused">
+    <h2>Commonly confused</h2>
+    <div class="warn"><b>RDS Multi-AZ vs read replicas:</b> Multi-AZ = <b>standby + automatic failover</b> (availability). Read replicas = <b>readable copies</b> (spread reads).</div>
+    <div class="warn"><b>RDS vs Aurora:</b> Aurora is <i>available through</i> RDS but is its own cloud-optimized architecture, and only <b>MySQL/PostgreSQL-compatible</b>. Oracle, SQL Server, Db2, MariaDB → plain RDS.</div>
+    <div class="warn"><b>Partition key vs sort key:</b> partition key decides <b>where</b> the item is stored (and is the whole simple key). Sort key is the <b>second</b> part of a composite key (Order ID under Customer ID).</div>
+    <div class="warn"><b>DynamoDB on-demand vs provisioned:</b> on-demand = pay per request, unpredictable traffic. Provisioned = you set read/write capacity, predictable traffic (auto scaling can adjust).</div>
+    <div class="warn"><b>Encryption wording:</b> DynamoDB = <b>server-side encryption + HTTPS</b>. RDS/Aurora = <b>KMS + SSL/TLS</b>.</div>
+    <div class="warn"><b>Redshift leader vs compute nodes:</b> leader <b>plans, coordinates, returns results</b>; compute nodes <b>store and process</b> data.</div>
+    <div class="warn"><b>Redshift Serverless vs Aurora Serverless:</b> Redshift Serverless = data warehouse capacity. Aurora Serverless = relational DB compute capacity for variable workloads.</div>
+    <div class="warn"><b>WAF pillars vs Trusted Advisor categories:</b> both have security, cost optimization, operational excellence, and "performance". Only the <b>pillars</b> have <b>reliability and sustainability</b> (and say "performance <i>efficiency</i>"). Only <b>Trusted Advisor</b> has <b>fault tolerance and service limits</b>.</div>
+    <div class="warn"><b>WA Tool vs Trusted Advisor:</b> WA Tool = <b>question-based review</b> of a workload against the framework, with an improvement plan. Trusted Advisor = <b>automated checks</b> on your actual resources.</div>
+    <div class="warn"><b>AWS CAF vs WAF:</b> CAF = organization's <b>cloud adoption</b>. WAF = <b>workload</b> architectural quality.</div>
+    <div class="warn"><b>RTO vs RPO:</b> RTO = max <b>downtime</b>. RPO = max <b>data loss</b> (in time).</div>
+    <div class="warn"><b>MTBF vs availability:</b> MTBF = operating time ÷ failures (reliability). Availability = uptime ÷ (uptime + downtime) × 100.</div>
+    <div class="warn"><b>Trusted Advisor low vs high utilization:</b> <b>low</b> → cost optimization. <b>High</b> → performance.</div>
+    <div class="warn"><b>ALB vs NLB vs GWLB:</b> HTTP content (path, host, header) → ALB (L7). TCP/UDP/TLS, low latency, static IP → NLB (L4). Firewalls/virtual appliances → GWLB (L3 + L4).</div>
+    <div class="warn"><b>Listener vs target group:</b> listener = <b>protocol + port</b> it listens on. Target group = <b>collection of targets</b> traffic is sent to.</div>
+    <div class="warn"><b>Metric alarm vs EventBridge:</b> alarm = <b>measured value</b> crosses a threshold. EventBridge = <b>occurrence/change</b> (state change) routed by rules.</div>
+    <div class="warn"><b>Statistic vs period vs threshold:</b> statistic = <i>how</i> to summarize (average…). Period = <i>over how long</i>. Threshold = <i>what value</i> triggers.</div>
+    <div class="warn"><b>Step vs simple scaling:</b> step = adjustment <b>size depends on breach size</b>. Simple = <b>one fixed</b> adjustment + <b>cooldown</b>.</div>
+    <div class="warn"><b>Scheduled vs predictive:</b> scheduled = <b>you set the dates and times</b>. Predictive = AWS <b>forecasts from historical data</b>.</div>
+    <div class="warn"><b>Scale out vs scale up:</b> out/in = number of instances (horizontal). Up = bigger single instance (vertical).</div>
+  </section>
+
+  <!-- ===================== COUNTS ===================== -->
+  <section id="counts">
+    <h2>Counts / lists to memorize</h2>
+    <table>
+      <tr><th>List</th><th>Count · items</th></tr>
+      <tr><td>RDS DB instance settings</td><td class="a"><b>5</b>: engine, instance class, storage, connectivity, availability &amp; backup</td></tr>
+      <tr><td>RDS engines</td><td class="a"><b>6</b>: MySQL, PostgreSQL, MariaDB, Oracle, Microsoft SQL Server, IBM Db2 (+ Aurora separately)</td></tr>
+      <tr><td>RDS security mechanisms</td><td class="a"><b>5</b>: IAM, VPC SGs, encryption at rest, in transit, DB authentication</td></tr>
+      <tr><td>RDS benefits</td><td class="a"><b>5</b>: managed admin, engine flexibility, scalability, HA, data protection</td></tr>
+      <tr><td>DynamoDB components</td><td class="a"><b>3</b>: tables, items, attributes</td></tr>
+      <tr><td>DynamoDB primary key types</td><td class="a"><b>2</b>: simple (partition), composite (partition + sort)</td></tr>
+      <tr><td>DynamoDB capacity modes</td><td class="a"><b>2</b>: on-demand, provisioned</td></tr>
+      <tr><td>DynamoDB availability/protection features</td><td class="a"><b>4</b>: Multi-AZ replication, global tables, on-demand backups, PITR (35 days)</td></tr>
+      <tr><td>DynamoDB security</td><td class="a"><b>4</b>: IAM, encryption at rest, in transit, fine-grained access control</td></tr>
+      <tr><td>DynamoDB benefits</td><td class="a"><b>6</b>: flexible structure, fast, auto scaling, HA, managed, data protection</td></tr>
+      <tr><td>Redshift deployment options</td><td class="a"><b>2</b>: provisioned clusters, Serverless</td></tr>
+      <tr><td>Columnar storage advantages</td><td class="a"><b>3</b>: reduced reading, compression, analytical performance</td></tr>
+      <tr><td>Redshift use cases</td><td class="a"><b>3</b>: enterprise data warehousing, big data analytics, SaaS analytics</td></tr>
+      <tr><td>Aurora cluster components</td><td class="a"><b>3</b>: primary instance, Aurora Replicas, cluster volume</td></tr>
+      <tr><td>Aurora default data copies</td><td class="a"><b>6 copies across 3 AZs</b></td></tr>
+      <tr><td>WAF design principles</td><td class="a"><b>6</b></td></tr>
+      <tr><td>WAF pillars</td><td class="a"><b>6</b></td></tr>
+      <tr><td>WA Tool review steps</td><td class="a"><b>5</b></td></tr>
+      <tr><td>Factors influencing availability</td><td class="a"><b>3</b>: fault tolerance, scalability, recoverability</td></tr>
+      <tr><td>HA design practices</td><td class="a"><b>5</b></td></tr>
+      <tr><td>Availability requirement considerations</td><td class="a"><b>5</b></td></tr>
+      <tr><td>Trusted Advisor categories</td><td class="a"><b>6</b></td></tr>
+      <tr><td>Trusted Advisor statuses</td><td class="a"><b>4</b>: green, yellow, red, excluded</td></tr>
+      <tr><td>Parts of a TA check</td><td class="a"><b>5</b></td></tr>
+      <tr><td>Steps to use Trusted Advisor</td><td class="a"><b>6</b></td></tr>
+      <tr><td>Current-generation load balancers</td><td class="a"><b>3</b>: ALB, NLB, GWLB (+ Classic, previous gen)</td></tr>
+      <tr><td>ELB components</td><td class="a"><b>5</b>: load balancer, listener, target group, target, health check</td></tr>
+      <tr><td>ELB process steps</td><td class="a"><b>5</b></td></tr>
+      <tr><td>ELB use cases</td><td class="a"><b>6</b></td></tr>
+      <tr><td>ELB target kinds</td><td class="a"><b>4</b>: EC2, containers, IPs, Lambda</td></tr>
+      <tr><td>CloudWatch metric types</td><td class="a"><b>2</b>: standard, custom</td></tr>
+      <tr><td>CloudWatch alarm config settings</td><td class="a"><b>7</b> rows (namespace &amp; dimension counted as one)</td></tr>
+      <tr><td>CloudWatch alarm states</td><td class="a"><b>3</b>: OK, ALARM, INSUFFICIENT_DATA</td></tr>
+      <tr><td>CloudWatch alarm action kinds</td><td class="a"><b>3</b>: SNS, EC2, Auto Scaling</td></tr>
+      <tr><td>ASG capacity settings</td><td class="a"><b>3</b>: minimum, desired, maximum</td></tr>
+      <tr><td>Launch template settings</td><td class="a"><b>7</b>: AMI, instance type, key pair, SGs, IAM instance profile, EBS, user data</td></tr>
+      <tr><td>Scaling methods</td><td class="a"><b>5</b>: maintain, manual, scheduled, dynamic, predictive</td></tr>
+      <tr><td>Dynamic scaling policies</td><td class="a"><b>3</b>: target tracking, step, simple</td></tr>
+      <tr><td>Integrated scale-out steps</td><td class="a"><b>7</b></td></tr>
+    </table>
+  </section>
+
+  <!-- ===================== DRILLS ===================== -->
+  <section id="drills">
+    <h2>Scenario → answer drills</h2>
+    <p class="lead">Read the scenario, say the answer, then reveal.</p>
+    <table>
+      <tr><th>Scenario</th><th>Answer</th></tr>
+      <tr><td>Managed relational DB for an existing Oracle or SQL Server app</td><td class="a">Amazon RDS</td></tr>
+      <tr><td>Gaming/IoT app, flexible items, single-digit ms responses</td><td class="a">Amazon DynamoDB</td></tr>
+      <tr><td>Analyze years of sales from many branches with SQL for BI</td><td class="a">Amazon Redshift</td></tr>
+      <tr><td>High-performance MySQL-compatible DB, 6 copies over 3 AZs</td><td class="a">Amazon Aurora</td></tr>
+      <tr><td>RDS DB must survive an AZ outage</td><td class="a">Multi-AZ deployment (standby + automatic failover)</td></tr>
+      <tr><td>RDS DB overloaded by read queries</td><td class="a">Read replicas</td></tr>
+      <tr><td>Undo an accidental data change from 2 hours ago (RDS)</td><td class="a">Automated backups → point-in-time recovery</td></tr>
+      <tr><td>Extra safety net right before a major DB update</td><td class="a">Manual DB snapshot</td></tr>
+      <tr><td>Many orders per customer, each unique (DynamoDB)</td><td class="a">Composite key: customer ID (partition) + order ID (sort)</td></tr>
+      <tr><td>DynamoDB app with unpredictable traffic</td><td class="a">On-demand capacity</td></tr>
+      <tr><td>DynamoDB users around the world need local replicas</td><td class="a">Global tables</td></tr>
+      <tr><td>Restrict a user to certain DynamoDB items/attributes</td><td class="a">Fine-grained access control (IAM conditions)</td></tr>
+      <tr><td>Aurora primary fails</td><td class="a">Automatic failover promotes an Aurora Replica</td></tr>
+      <tr><td>Aurora workload with unpredictable compute demand</td><td class="a">Aurora Serverless</td></tr>
+      <tr><td>Simulate a server failure to test recovery procedures</td><td class="a">Game day</td></tr>
+      <tr><td>Roll back a bad deployment to the previous version</td><td class="a">Operational excellence pillar</td></tr>
+      <tr><td>Database reachable only from the app tier</td><td class="a">Security pillar</td></tr>
+      <tr><td>Remove dependency on a single server</td><td class="a">Reliability pillar</td></tr>
+      <tr><td>Add caching to fix slow repeated DB reads</td><td class="a">Performance efficiency pillar</td></tr>
+      <tr><td>Compute infrastructure cost per transaction</td><td class="a">Cost optimization pillar</td></tr>
+      <tr><td>Compress files before sending them</td><td class="a">Sustainability pillar</td></tr>
+      <tr><td>1,200 h operating, 3 failures → MTBF?</td><td class="a">400 hours</td></tr>
+      <tr><td>720 h observed, 6 h down → availability?</td><td class="a">99.17%</td></tr>
+      <tr><td>Restore within 2 h, lose ≤ 15 min of data</td><td class="a">RTO = 2 h, RPO = 15 min</td></tr>
+      <tr><td>~52 minutes of downtime per year allowed</td><td class="a">99.99%, four nines</td></tr>
+      <tr><td>Trusted Advisor: SG open to the world</td><td class="a">Security category, red/yellow finding</td></tr>
+      <tr><td>Trusted Advisor: near a resource quota</td><td class="a">Service limits → request a quota increase</td></tr>
+      <tr><td>Trusted Advisor: idle EC2 instance, but it's an HA standby</td><td class="a">Keep it; evaluate the recommendation in context</td></tr>
+      <tr><td>Route /checkout and /browse to different server groups</td><td class="a">Application Load Balancer</td></tr>
+      <tr><td>Low-latency TCP/UDP game traffic with static IPs</td><td class="a">Network Load Balancer</td></tr>
+      <tr><td>Send traffic through a fleet of virtual firewalls</td><td class="a">Gateway Load Balancer</td></tr>
+      <tr><td>Route HTTPS requests to Lambda functions</td><td class="a">ALB (serverless use case)</td></tr>
+      <tr><td>Track successful logins per minute</td><td class="a">CloudWatch custom metric</td></tr>
+      <tr><td>Email admins when CPU &gt; 80% for 15 minutes</td><td class="a">CloudWatch alarm (3 × 5 min) → SNS topic</td></tr>
+      <tr><td>Notify when an instance changes to stopped</td><td class="a">Amazon EventBridge rule → SNS</td></tr>
+      <tr><td>New alarm shows INSUFFICIENT_DATA</td><td class="a">Not enough data yet; not necessarily a failure</td></tr>
+      <tr><td>Always keep 3 healthy instances, replace failures</td><td class="a">Maintain current instance levels</td></tr>
+      <tr><td>Scale up every weekday at 8 AM</td><td class="a">Scheduled scaling</td></tr>
+      <tr><td>Recurring lunch/dinner peaks learned from history</td><td class="a">Predictive scaling</td></tr>
+      <tr><td>Keep average CPU around 50%</td><td class="a">Target tracking scaling</td></tr>
+      <tr><td>Bigger breach → add more instances</td><td class="a">Step scaling</td></tr>
+      <tr><td>Add 1 instance, then wait a cooldown</td><td class="a">Simple scaling</td></tr>
+      <tr><td>Reusable AMI + instance type + user data for new instances</td><td class="a">Launch template</td></tr>
+      <tr><td>New account (after Oct 1, 2024) wants a launch configuration</td><td class="a">Not allowed; use a launch template</td></tr>
+    </table>
+  </section>
+</main>
+
+<script>
+  const btn = document.getElementById("toggle");
+  btn.addEventListener("click", () => {
+    const on = document.body.classList.toggle("hide-answers");
+    btn.setAttribute("aria-pressed", on);
+    btn.textContent = on ? "Show answers" : "Hide answers";
+    document.querySelectorAll(".a.shown").forEach((el) => el.classList.remove("shown"));
+  });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest(".a");
+    if (a && document.body.classList.contains("hide-answers")) a.classList.toggle("shown");
+  });
+</script>
+<script src="../../../app/offline.js" data-root="../../../"></script>
+</body>
+</html>

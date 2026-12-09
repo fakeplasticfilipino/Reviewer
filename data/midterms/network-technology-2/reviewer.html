@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Net Tech Reviewer · Midterms</title>
+  <link rel="stylesheet" href="../../../app/style.css">
+  <link rel="stylesheet" href="../../../app/notes.css">
+  <link rel="manifest" href="../../../manifest.webmanifest">
+  <meta name="theme-color" content="#2f5bd3">
+  <link rel="icon" href="../../../app/icon-192.png">
+  <link rel="apple-touch-icon" href="../../../app/icon-192.png">
+</head>
+<body>
+<main class="notes">
+  <p class="crumbs">Midterms · Network Technology 2 · Handouts 04–05</p>
+  <header>
+    <h1>Net Tech Reviewer</h1>
+    <div class="toolbar">
+      <button id="toggle" aria-pressed="false">Hide answers</button>
+      <a href="../../../index.html">← Back to quiz</a>
+    </div>
+  </header>
+  <p class="muted">Module 04 Cloud Security and Module 05 Network and Content Delivery (AWS Cloud Foundations). Turn on <b>Hide answers</b> to test yourself: answers blur, and you click one to reveal it.</p>
+
+  <nav class="toc">
+    <a href="#m4-shared">4.1 · Shared responsibility</a>
+    <a href="#m4-iam">4.2 · IAM</a>
+    <a href="#m4-newacct">4.3 · New account</a>
+    <a href="#m4-accounts">4.4 · Securing accounts</a>
+    <a href="#m4-data">4.5 · Securing data</a>
+    <a href="#m4-compliance">4.6 · Compliance</a>
+    <a href="#m5-basics">5.1 · Networking basics</a>
+    <a href="#m5-cidr">5.2 · CIDR math</a>
+    <a href="#m5-vpc">5.3 · Amazon VPC</a>
+    <a href="#m5-networking">5.4 · VPC networking</a>
+    <a href="#m5-security">5.5 · VPC security</a>
+    <a href="#m5-route53">5.6 · Route 53</a>
+    <a href="#m5-cloudfront">5.7 · CloudFront</a>
+    <a href="#m5-lab">Lab: Design a VPC</a>
+    <a href="#confused">Commonly confused</a>
+    <a href="#counts">Counts / lists</a>
+    <a href="#drills">Scenario → answer</a>
+  </nav>
+
+  <!-- ========================= MODULE 4 ========================= -->
+
+  <section id="m4-shared">
+    <h2>4.1 · AWS Shared Responsibility Model</h2>
+    <p class="lead">Module 04 · Cloud Security. LO4: <i>Assess cloud security and compliance measures.</i> Security is shared, but the duties are different.</p>
+    <div class="vs">
+      <div><h4>AWS: security <u>OF</u> the cloud</h4><p class="a">Protects the infrastructure that runs AWS services: <b>hardware, software, networking, facilities</b>. Physical security of <b>data centers</b>, network infrastructure, <b>virtualization infrastructure</b>.<br><small class="muted">Slide list: physical facilities · hardware and networking · virtualization infrastructure · managed service foundations</small></p></div>
+      <div><h4>Customer: security <u>IN</u> the cloud</h4><p class="a">Secures the resources and configurations it controls: <b>data and identities, guest OS, applications and permissions, resource configurations</b>. Depends on which services are used and how much control they give.</p></div>
+    </div>
+    <p>Because AWS runs the underlying parts, customers <span class="a">don't maintain physical servers, networking equipment, or facilities</span>, so they can focus on securing their workloads.</p>
+
+    <h3>Amazon EC2: who owns what?</h3>
+    <table>
+      <tr><th>Layer / task</th><th>Owner</th></tr>
+      <tr><td>Applications and data</td><td class="a">Customer</td></tr>
+      <tr><td>Guest OS, updates and security patches, passwords</td><td class="a">Customer</td></tr>
+      <tr><td>Security groups and host-based firewalls</td><td class="a">Customer</td></tr>
+      <tr><td>Managing permissions and access to AWS resources</td><td class="a">Customer</td></tr>
+      <tr><td>AWS physical + virtual infrastructure (data center, virtualization)</td><td class="a">AWS</td></tr>
+    </table>
+    <div class="tip"><b>Checkpoint answers:</b> Patch guest OS → <b>customer</b> · Secure physical data center → <b>AWS</b> · Configure security group → <b>customer</b> · Protect workload data → <b>customer</b>. Rule: <i>more control means more customer configuration.</i></div>
+
+    <h3>Responsibility by service model</h3>
+    <table>
+      <tr><th>Model</th><th>What it means · examples</th></tr>
+      <tr><td>IaaS (Infrastructure as a Service)</td><td class="a"><b>Most customer control</b>, so the customer does more security config. · <b>EC2, EBS, VPC</b></td></tr>
+      <tr><td>PaaS (Platform as a Service)</td><td class="a">AWS manages more underneath; customer focuses on <b>applications and data</b>. · <b>RDS, Elastic Beanstalk, Lambda</b></td></tr>
+      <tr><td>SaaS (Software as a Service)</td><td class="a">Centrally hosted software via <b>web browser, mobile app, or API</b>; <b>least infrastructure management</b>. · <b>Trusted Advisor, Shield, Chime</b></td></tr>
+    </table>
+    <div class="tip"><b>Memory hook:</b> IaaS → PaaS → SaaS = "customer manages more" → "AWS manages more". Examples: <b>E-E-V</b> (EC2, EBS, VPC) · <b>R-E-L</b> (RDS, Beanstalk, Lambda) · <b>T-S-C</b> (Trusted Advisor, Shield, Chime).</div>
+  </section>
+
+  <section id="m4-iam">
+    <h2>4.2 · AWS Identity and Access Management (IAM)</h2>
+    <p class="lead">Control <b>who</b> can access AWS resources and <b>what</b> they can do, without sharing the root user's credentials.</p>
+    <table>
+      <tr><th>Term</th><th>Definition</th></tr>
+      <tr><td>IAM</td><td class="a">AWS service used to <b>securely control access to AWS resources</b>: who is authenticated and what they're authorized to do.</td></tr>
+      <tr><td>IAM user</td><td class="a">Represents a <b>person or application</b> that needs access to AWS resources.</td></tr>
+      <tr><td>IAM group</td><td class="a">A <b>collection of IAM users</b> that share the same permissions.</td></tr>
+      <tr><td>IAM role</td><td class="a"><b>Temporary</b> permissions that can be <b>assumed</b> by users, applications, or AWS services. No permanent credentials; gives temporary security credentials.</td></tr>
+      <tr><td>IAM policy</td><td class="a">A <b>document</b> that defines permissions: which <b>actions</b> are allowed or denied on which <b>resources</b>. Attached to users, groups, and roles.</td></tr>
+      <tr><td>Authentication</td><td class="a">"<b>Who are you?</b>" Verifies the identity of a user or system (user name + password or other security credentials).</td></tr>
+      <tr><td>Authorization</td><td class="a">"<b>What may you do?</b>" After authentication, evaluates actions and resources against <b>policies</b>.</td></tr>
+      <tr><td>Multi-factor authentication (MFA)</td><td class="a">Requires <b>another authentication factor</b> on top of regular sign-in credentials: an extra layer if the primary credentials are compromised.</td></tr>
+      <tr><td>Principle of least privilege</td><td class="a">Grant <b>only the permissions necessary</b> for required tasks. A user who only views info should NOT get create/modify/delete.</td></tr>
+    </table>
+
+    <h3>Access flow (slide: "Authenticate then authorize")</h3>
+    <p class="a">1 <b>Credentials</b> (password or security credential) → 2 <b>Authenticate</b> (verify identity; add MFA) → 3 <b>Authorize</b> (evaluate policies) → 4 <b>Access</b> (permit only the allowed action)</p>
+
+    <h3>Policy evaluation rules</h3>
+    <table>
+      <tr><th>Situation</th><th>Result</th></tr>
+      <tr><td>No explicit allow (nothing matches)</td><td class="a"><b>DENY</b> (denied by default)</td></tr>
+      <tr><td>Explicit allow matches</td><td class="a"><b>ALLOW</b> (an explicit allow is required)</td></tr>
+      <tr><td>Explicit deny matches (even if an allow also matches)</td><td class="a"><b>DENY</b>: explicit deny overrides allow. <b>DENY &gt; ALLOW</b></td></tr>
+    </table>
+
+    <h3>Groups vs roles</h3>
+    <div class="vs">
+      <div><h4>IAM group: scales access</h4><p class="a">One permission set for many users with similar job functions. <b>One policy change updates every group member.</b></p></div>
+      <div><h4>IAM role: stays temporary</h4><p class="a">Assume the role when access is needed → receive <b>temporary credentials</b>. E.g. an AWS service accessing another resource <b>without storing permanent credentials</b>.</p></div>
+    </div>
+    <div class="tip"><b>Memory hook:</b> <b>U</b>sers = who, <b>G</b>roups = bunch of users, <b>R</b>oles = rent (temporary), <b>P</b>olicies = paper (the permission document).</div>
+  </section>
+
+  <section id="m4-newacct">
+    <h2>4.3 · Securing a New AWS Account</h2>
+    <p class="lead">Secure the account <b>before</b> deploying workloads. Three steps: <span class="a"><b>1 Root user</b> (strong password + MFA, rare use) → <b>2 Contacts</b> (current billing, operations, security contacts) → <b>3 Visibility</b> (CloudTrail, billing and usage review)</span></p>
+
+    <h3>Root user</h3>
+    <p>Has <span class="a"><b>complete access to all AWS services and resources</b> in the account. Some sensitive account-level tasks require it, so reserve it for those, not everyday work.</span></p>
+    <p><b>5 precautions:</b></p>
+    <ol class="a">
+      <li>Use a <b>strong and unique</b> password</li>
+      <li>Enable <b>MFA</b></li>
+      <li>Keep root credentials <b>private and secure</b></li>
+      <li><b>Do not create root access keys</b> unless specifically required</li>
+      <li>Use root <b>only for tasks that require it</b></li>
+    </ol>
+    <p>Purpose: <span class="a">reduce unnecessary exposure of credentials that give unrestricted access.</span></p>
+
+    <h3>Contact information</h3>
+    <p class="a">AWS uses it to reach the owner about <b>account, billing, operations, and security</b> matters. Keep it accurate and accessible even when personnel change, especially for <b>security notifications</b> needing timely attention.</p>
+
+    <h3>Visibility into account activity</h3>
+    <table>
+      <tr><th>Tool</th><th>What it gives</th></tr>
+      <tr><td>AWS CloudTrail</td><td class="a">Records actions performed through AWS services: <b>WHO</b> (identity), <b>WHAT</b> (action), <b>WHEN</b> (time), <b>WHICH</b> (resource). Supports <b>auditing, troubleshooting, investigation</b>.</td></tr>
+      <tr><td>Billing + usage information</td><td class="a"><b>Unexpected resources or charges</b> may signal activity to investigate.</td></tr>
+    </table>
+  </section>
+
+  <section id="m4-accounts">
+    <h2>4.4 · Securing Accounts</h2>
+    <p class="lead">Centralized controls and purpose-built security services beyond a single account.</p>
+    <table>
+      <tr><th>Service</th><th>What it does · key words</th></tr>
+      <tr><td>AWS Organizations</td><td class="a"><b>Centrally manage multiple AWS accounts</b>. Group accounts into <b>organizational units (OUs)</b> by business, operational, or security requirements so controls apply consistently. Supports <b>consolidated billing</b> (combined billing, accounts stay separate).</td></tr>
+      <tr><td>Service control policies (SCPs)</td><td class="a">Centralized control over the <b>maximum permissions</b> available to accounts. Applied to an <b>organization, OU, or member account</b>. <b>Does NOT grant permissions</b>; sets the boundary ("ceiling").</td></tr>
+      <tr><td>AWS Key Management Service (KMS)</td><td class="a"><b>Create and manage cryptographic keys</b>. Integrates with many services for encryption; control who administers/uses keys; integrates with <b>CloudTrail</b> to record key use; uses <b>hardware security modules (HSMs)</b>. Keeps keys <b>separate from the data</b> they protect.</td></tr>
+      <tr><td>Amazon Cognito</td><td class="a">Identity for <b>web and mobile application users</b>: <b>sign-up, sign-in, access control</b>. Use when an app needs its own user registration and authentication.</td></tr>
+      <tr><td>AWS Shield</td><td class="a">Managed protection against <b>DDoS</b> attacks (attacks that disrupt availability by overwhelming with malicious traffic).</td></tr>
+    </table>
+
+    <h3>SCP logic</h3>
+    <div class="vs">
+      <div><h4>SCP alone</h4><p class="a">Grants <b>nothing</b>. If an SCP restricts an action, allowing it in an IAM policy still <b>doesn't make it available</b>.</p></div>
+      <div><h4>IAM + SCP</h4><p class="a"><b>Effective access</b> = what IAM policies grant <i>inside</i> the SCP boundary.</p></div>
+    </div>
+
+    <h3>IAM vs Cognito</h3>
+    <div class="vs">
+      <div><h4>AWS IAM: secures AWS</h4><p class="a">People, applications, and AWS services that access <b>AWS resources</b>. Policies define AWS actions and resources.</p></div>
+      <div><h4>Amazon Cognito: secures app users</h4><p class="a">Users who <b>sign up and sign in to a web or mobile app</b>.</p></div>
+    </div>
+
+    <h3>Shield Standard vs Advanced</h3>
+    <div class="vs">
+      <div><h4>Shield Standard</h4><p class="a">Common <b>network and transport layer</b> DDoS protection at <b>no additional charge</b>.</p></div>
+      <div><h4>Shield Advanced</h4><p class="a"><b>Additional</b> DDoS protection capabilities for organizations with <b>greater protection requirements</b>.</p></div>
+    </div>
+    <div class="tip"><b>Match the need:</b> KEYS → <b>KMS</b> · APP USERS → <b>Cognito</b> · AVAILABILITY → <b>Shield</b>.</div>
+  </section>
+
+  <section id="m4-data">
+    <h2>4.5 · Securing Data on AWS</h2>
+    <p class="lead">Protect data at rest, in transit, and in Amazon S3.</p>
+    <div class="vs">
+      <div><h4>Data at rest</h4><p class="a"><b>Stored</b>, not moving. Use <b>storage encryption and access controls</b>. Encryption turns data into a form that can't be easily understood without the key.</p></div>
+      <div><h4>Data in transit</h4><p class="a"><b>Moving</b> between systems, apps, or network locations. Use <b>secure protocols (TLS/SSL, HTTPS) and certificates</b>.</p></div>
+    </div>
+
+    <h3>Encryption at rest: the 4 services</h3>
+    <table>
+      <tr><th>Service</th><th>Storage type</th></tr>
+      <tr><td>Amazon S3</td><td class="a">Object storage</td></tr>
+      <tr><td>Amazon EBS</td><td class="a">Block storage</td></tr>
+      <tr><td>Amazon EFS</td><td class="a">File storage</td></tr>
+      <tr><td>Amazon RDS</td><td class="a">Relational databases</td></tr>
+    </table>
+    <div class="tip"><b>Hook:</b> S3 = <b>S</b>tuff (objects), E<b>B</b>S = <b>B</b>lock, E<b>F</b>S = <b>F</b>ile, <b>R</b>DS = <b>R</b>elational.</div>
+
+    <h3>In transit</h3>
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>TLS / SSL</td><td class="a">Transport Layer Security / Secure Sockets Layer: encrypt data while it travels across a network</td></tr>
+      <tr><td>HTTPS</td><td class="a">Hypertext Transfer Protocol Secure: encrypted communication between clients and services</td></tr>
+      <tr><td>AWS Certificate Manager (ACM)</td><td class="a"><b>Provisions and manages SSL/TLS certificates</b> for supported AWS services. Certificates establish encrypted connections and <b>verify identity</b>.</td></tr>
+    </table>
+    <p>Slide flow: <span class="a">Client starts a connection → TLS/HTTPS encrypts data in motion → Certificate supports identity verification → AWS service receives protected traffic</span></p>
+
+    <h3>Amazon S3: layered access safeguards (4)</h3>
+    <p>S3 stores data as <span class="a"><b>objects inside buckets</b></span>.</p>
+    <table>
+      <tr><th>Safeguard</th><th>What it does</th></tr>
+      <tr><td>S3 Block Public Access</td><td class="a">Restricts public access to buckets and objects. <b>New buckets don't allow public access by default.</b></td></tr>
+      <tr><td>IAM policy</td><td class="a">Permissions attached to an <b>identity</b> (what that identity can do)</td></tr>
+      <tr><td>Bucket policy</td><td class="a">Permissions attached <b>directly to the bucket</b></td></tr>
+      <tr><td>ACL (access control list)</td><td class="a">Grants access to <b>accounts or groups</b>; considered a <b>legacy</b> mechanism vs policy-based controls</td></tr>
+    </table>
+    <div class="vs">
+      <div><h4>Access control</h4><p class="a">"<b>Who can reach the object?</b>"</p></div>
+      <div><h4>Encryption</h4><p class="a">"<b>Can the contents be understood?</b>" Encrypted object data must be decrypted when accessed.</p></div>
+    </div>
+    <div class="tip">Use <b>both</b>: restrict access <i>and</i> protect the stored information.</div>
+  </section>
+
+  <section id="m4-compliance">
+    <h2>4.6 · Working to Ensure Compliance</h2>
+    <p class="lead">Compliance is also shared.</p>
+    <div class="vs">
+      <div><h4>AWS</h4><p class="a">Maintains compliance for the <b>infrastructure and services it operates</b>: programs, certifications, attestations, reports.</p></div>
+      <div><h4>Customer</h4><p class="a"><b>Configures and uses</b> AWS services per the requirements of its own workloads and data (industry, privacy, regulatory, data obligations).</p></div>
+    </div>
+    <h3>AWS compliance programs relate to 3 areas</h3>
+    <ul class="a">
+      <li>Certifications and attestations</li>
+      <li>Laws, regulations, and privacy</li>
+      <li>Alignments and frameworks</li>
+    </ul>
+    <p>Which requirements apply depends on: <span class="a"><b>industry, location, workloads, types of data</b> processed.</span></p>
+    <table>
+      <tr><th>Service</th><th>What it does</th></tr>
+      <tr><td>AWS Config</td><td class="a"><b>Assess, audit, evaluate</b> resource configurations; <b>records configurations and changes over time</b>; flags resources that don't meet expected configuration.</td></tr>
+      <tr><td>AWS Artifact</td><td class="a"><b>On-demand</b> access to AWS <b>security and compliance documents/reports</b>, plus certain <b>AWS agreements</b> to review, accept, and manage.</td></tr>
+    </table>
+    <div class="tip"><b>"Config evaluates; Artifact supplies evidence."</b></div>
+
+    <h3>Slide activity: choose the control</h3>
+    <table>
+      <tr><th>Need</th><th>Control</th></tr>
+      <tr><td>Temporary permissions for an AWS service</td><td class="a">IAM role</td></tr>
+      <tr><td>Maximum permission boundary across accounts</td><td class="a">SCP</td></tr>
+      <tr><td>Provision certificates for supported services</td><td class="a">ACM</td></tr>
+      <tr><td>Evaluate resource configuration requirements</td><td class="a">AWS Config</td></tr>
+      <tr><td>Obtain AWS compliance reports</td><td class="a">AWS Artifact</td></tr>
+    </table>
+
+    <h3>Module 4 summary: 6 control decisions</h3>
+    <ol class="a">
+      <li><b>Shared responsibility</b>: AWS secures the cloud; customers secure workloads</li>
+      <li><b>Identity and access</b>: IAM verifies identities and limits actions through policies</li>
+      <li><b>New account security</b>: protect root access, contacts, activity visibility</li>
+      <li><b>Account controls</b>: centralized controls and purpose-built services</li>
+      <li><b>Data protection</b>: access controls and encryption</li>
+      <li><b>Compliance</b>: configuration evidence and compliance documents</li>
+    </ol>
+  </section>
+
+  <!-- ========================= MODULE 5 ========================= -->
+
+  <section id="m5-basics">
+    <h2>5.1 · Networking Basics</h2>
+    <p class="lead">Module 05 · Network and Content Delivery. LO5: <i>Create a virtual private cloud.</i> A request crosses four decisions: <span class="a"><b>Identify</b> (IP + CIDR) → <b>Route</b> (subnets, routes, gateways) → <b>Control</b> (security groups, ACLs) → <b>Deliver</b> (Route 53, CloudFront)</span></p>
+    <table>
+      <tr><th>Term</th><th>Definition</th></tr>
+      <tr><td>Computer network</td><td class="a"><b>Two or more devices</b> connected so they can communicate and share information. Needs <b>identity, rules, and a path</b> (source → network → destination).</td></tr>
+      <tr><td>IP address</td><td class="a">A <b>numerical address</b> that identifies a device on a network.</td></tr>
+      <tr><td>IPv4</td><td class="a"><b>32-bit</b>; four decimal numbers (8 bits each) separated by <b>periods</b>. e.g. <b>192.168.1.10</b>. Limited address space.</td></tr>
+      <tr><td>IPv6</td><td class="a"><b>128-bit</b>; groups of <b>hexadecimal</b> values separated by <b>colons</b>. Much larger address space.</td></tr>
+      <tr><td>Public IP</td><td class="a">Used for communication <b>over the internet</b></td></tr>
+      <tr><td>Private IP</td><td class="a">Used <b>within private networks</b></td></tr>
+      <tr><td>Router (slide diagram)</td><td class="a">Connects Subnet 1 and Subnet 2</td></tr>
+    </table>
+    <h3>Private IPv4 ranges (3)</h3>
+    <ul class="a">
+      <li>10.0.0.0 – 10.255.255.255</li>
+      <li>172.16.0.0 – 172.31.255.255</li>
+      <li>192.168.0.0 – 192.168.255.255</li>
+    </ul>
+    <div class="warn"><b>Trap:</b> 172.<b>32</b>.x.x and 192.<b>169</b>.x.x are NOT private. The 172 range stops at <b>172.31</b>.</div>
+
+    <h3>OSI model: 7 layers</h3>
+    <table>
+      <tr><th>Layer</th><th>Function</th></tr>
+      <tr><td>7 · Application</td><td class="a">Network services used by applications</td></tr>
+      <tr><td>6 · Presentation</td><td class="a">Data representation and formatting</td></tr>
+      <tr><td>5 · Session</td><td class="a">Establishes and manages communication sessions</td></tr>
+      <tr><td>4 · Transport</td><td class="a">End-to-end communication and data delivery</td></tr>
+      <tr><td>3 · Network</td><td class="a">Logical addressing and routing between networks</td></tr>
+      <tr><td>2 · Data Link</td><td class="a">Communication between devices on the same link</td></tr>
+      <tr><td>1 · Physical</td><td class="a">Raw bits through physical media</td></tr>
+    </table>
+    <div class="tip"><b>Memory hook (1→7):</b> "<b>P</b>lease <b>D</b>o <b>N</b>ot <b>T</b>hrow <b>S</b>ausage <b>P</b>izza <b>A</b>way" = Physical, Data Link, Network, Transport, Session, Presentation, Application.</div>
+    <p>In cloud networking, <span class="a">IP addressing, routing, ports, protocols, and network security controls</span> operate at different layers and matter when configuring a VPC.</p>
+  </section>
+
+  <section id="m5-cidr">
+    <h2>5.2 · CIDR and Subnet Math</h2>
+    <p class="lead">Classless Inter-Domain Routing: a way to represent a network and its range of IP addresses.</p>
+    <table>
+      <tr><th>Idea</th><th>Rule</th></tr>
+      <tr><td>Format</td><td class="a">IP address + <b>prefix length</b>, e.g. 10.0.0.0<b>/16</b></td></tr>
+      <tr><td>Number after the slash</td><td class="a">How many bits are <b>fixed</b> = network portion (network identifier / <b>routing prefix</b>)</td></tr>
+      <tr><td>Remaining bits</td><td class="a"><b>Host</b> bits (flexible) = 32 − prefix</td></tr>
+      <tr><td>Total addresses</td><td class="a">2<sup>host bits</sup></td></tr>
+      <tr><td>Bigger prefix →</td><td class="a"><b>Fewer</b> addresses (/24 is smaller than /16)</td></tr>
+    </table>
+    <h3>The two slide examples</h3>
+    <div class="vs">
+      <div><h4>10.0.0.0/16</h4><p class="a">16 network bits · 16 host bits · <b>65,536</b> addresses · 10.0.0.0 – 10.0.255.255</p></div>
+      <div><h4>10.0.1.0/24</h4><p class="a">24 network bits · 8 host bits · <b>256</b> addresses · 10.0.1.0 – 10.0.1.255</p></div>
+    </div>
+    <p>Slide 192.0.2.0/24: <span class="a">192.0.2 = fixed (network identifier); last octet 00000000 → 11111111 = flexible host identifier.</span></p>
+
+    <h3>AWS reserves 5 addresses per subnet</h3>
+    <table>
+      <tr><th>Address (in 10.0.0.0/24)</th><th>Reserved for</th></tr>
+      <tr><td>10.0.0.0 (1st)</td><td class="a">Network address</td></tr>
+      <tr><td>10.0.0.1 (2nd)</td><td class="a">Internal communication</td></tr>
+      <tr><td>10.0.0.2 (3rd)</td><td class="a">DNS resolution</td></tr>
+      <tr><td>10.0.0.3 (4th)</td><td class="a">Future use</td></tr>
+      <tr><td>10.0.0.255 (last)</td><td class="a">Network broadcast address</td></tr>
+    </table>
+    <div class="tip"><b>Formula:</b> usable = 2<sup>(32 − prefix)</sup> − 5. A /24 → 256 − 5 = <b>251</b>. First assignable address in x.x.x.0/24 is <b>.4</b>.</div>
+    <p>Slide example: <span class="a">VPC 10.0.0.0/16 (65,536 addresses) split into <b>four equal /24 subnets</b> (10.0.0.0, 10.0.1.0, 10.0.2.0, 10.0.3.0) → each has <b>251</b> usable.</span></p>
+  </section>
+
+  <section id="m5-vpc">
+    <h2>5.3 · Amazon VPC</h2>
+    <table>
+      <tr><th>Term</th><th>Definition</th></tr>
+      <tr><td>Amazon VPC</td><td class="a">Provision a <b>logically isolated virtual network</b> in the AWS Cloud. You define <b>IP ranges, subnets, routing, connectivity</b>. Isolated from other VPCs; dedicated to your account.</td></tr>
+      <tr><td>VPC scope</td><td class="a">Belongs to <b>one Region</b>, can span <b>multiple Availability Zones</b></td></tr>
+      <tr><td>VPC IP range</td><td class="a">Assigned with a <b>CIDR block</b>; plan for the number of resources and subnets (and growth)</td></tr>
+      <tr><td>Subnet</td><td class="a">A <b>range of IP addresses within a VPC</b>; lives entirely in <b>one AZ</b>; classified public or private</td></tr>
+      <tr><td>Subnet CIDRs</td><td class="a">Come from the VPC range and <b>must not overlap</b> (e.g. VPC 10.0.0.0/16 → 10.0.1.0/24 and 10.0.2.0/24)</td></tr>
+      <tr><td>Elastic IP address</td><td class="a"><b>Static public IPv4</b> address; stays allocated to the account <b>until released</b></td></tr>
+      <tr><td>Elastic network interface</td><td class="a">Logical component = <b>virtual network card</b>; can hold attributes like private IP addresses</td></tr>
+    </table>
+
+    <h3>Public vs private subnet</h3>
+    <div class="vs">
+      <div><h4>Public subnet</h4><p class="a">Route table <b>has a route to an internet gateway</b>. Resource still needs suitable addressing and security rules. e.g. <b>web tier</b>.</p></div>
+      <div><h4>Private subnet</h4><p class="a">Route table <b>has no route to an internet gateway</b>; not directly reachable from the internet. e.g. <b>app/data tier</b>.</p></div>
+    </div>
+    <div class="warn">Subnet labels describe <b>routing</b>. They don't automatically make every resource public or private: routing, IP addressing, and security also decide.</div>
+
+    <h3>IP type for the reachability need</h3>
+    <table>
+      <tr><th>Type</th><th>Use</th></tr>
+      <tr><td>Private IPv4</td><td class="a">Inside the VPC or connected private networks; assigned from the <b>subnet's range</b></td></tr>
+      <tr><td>Public IPv4</td><td class="a">Internet communication <b>when routing and security also permit it</b> (auto-assigned)</td></tr>
+      <tr><td>Elastic IP</td><td class="a">Static public IPv4 <b>retained by the account until released</b></td></tr>
+    </table>
+
+    <h3>VPC component roles</h3>
+    <table>
+      <tr><th>Component</th><th>Role</th></tr>
+      <tr><td>Subnets</td><td class="a">Divide the VPC into network segments</td></tr>
+      <tr><td>Route tables</td><td class="a">Direct traffic to a destination target</td></tr>
+      <tr><td>Gateways</td><td class="a">Connect the VPC to other networks</td></tr>
+      <tr><td>Security groups</td><td class="a">Filter traffic at the <b>resource</b> level</td></tr>
+      <tr><td>Network ACLs</td><td class="a">Filter traffic at the <b>subnet</b> boundary</td></tr>
+    </table>
+  </section>
+
+  <section id="m5-networking">
+    <h2>5.4 · VPC Networking</h2>
+    <p class="lead">Route tables, internet gateways, and NAT decide where traffic can travel.</p>
+    <table>
+      <tr><th>Term</th><th>Definition</th></tr>
+      <tr><td>Route table</td><td class="a">Set of rules (<b>routes</b>) deciding where traffic from a subnet or gateway goes. Each route = <b>destination + target</b>.</td></tr>
+      <tr><td>Main route table</td><td class="a">Used by any subnet <b>not explicitly associated</b> with a custom route table (every subnet must have one)</td></tr>
+      <tr><td>Local route</td><td class="a">Enables communication <b>within the VPC</b> (e.g. 10.0.0.0/16 → local)</td></tr>
+      <tr><td>Internet gateway</td><td class="a">Attached to a VPC; enables <b>VPC ↔ internet</b> communication; can be a route table target</td></tr>
+      <tr><td>0.0.0.0/0</td><td class="a">"All other IPv4 destinations": those outside the more specific routes. Default internet route.</td></tr>
+      <tr><td>NAT gateway</td><td class="a">Lets private-subnet resources <b>initiate outbound</b> connections while <b>blocking unsolicited inbound</b> ones. Placed in a <b>public subnet</b>.</td></tr>
+    </table>
+
+    <h3>Route tables from the slides</h3>
+    <div class="vs">
+      <div><h4>Public subnet route table</h4><p class="a">10.0.0.0/16 → <b>local</b><br>0.0.0.0/0 → <b>igw-id</b></p></div>
+      <div><h4>Private subnet route table</h4><p class="a">10.0.0.0/16 → <b>local</b><br>0.0.0.0/0 → <b>nat-gw-id</b></p></div>
+    </div>
+
+    <h3>Internet access: 4 conditions must align</h3>
+    <ol class="a">
+      <li>Internet gateway <b>attached</b> to the VPC</li>
+      <li>Route table sends internet-bound traffic (0.0.0.0/0) <b>to the gateway</b></li>
+      <li>Resource has an appropriate <b>public IP address</b></li>
+      <li><b>Security rules</b> permit the required traffic</li>
+    </ol>
+    <div class="tip"><b>Slide troubleshooting:</b> public IPv4 ✓, SG allows outbound HTTPS ✓, IGW attached ✓, but route table has only the local route → <b>add 0.0.0.0/0 → internet gateway</b>.</div>
+
+    <h3>NAT flow</h3>
+    <p class="a">Private subnet resource initiates request → <b>NAT gateway (public subnet)</b> translates and forwards → Internet responds. External systems <b>cannot</b> start connections through the NAT gateway.</p>
+  </section>
+
+  <section id="m5-security">
+    <h2>5.5 · VPC Security</h2>
+    <p class="lead">Two layers: security groups (resource) and network ACLs (subnet).</p>
+    <div class="vs">
+      <div><h4>Security group</h4><p class="a">
+        • <b>Virtual firewall</b> for associated resources (EC2 instances)<br>
+        • Scope: <b>instance/resource level</b> (instances in the same subnet can use different SGs)<br>
+        • Rules: <b>allow only</b> (no explicit deny); protocol, port range, source/destination<br>
+        • New SG: <b>no inbound rules</b>; <b>outbound allowed</b> by default<br>
+        • <b>Stateful</b>: response traffic automatically permitted<br>
+        • Processing: <b>all</b> applicable rules evaluated</p></div>
+      <div><h4>Network ACL</h4><p class="a">
+        • <b>Optional</b> security layer for traffic entering/leaving subnets<br>
+        • Scope: <b>subnet level</b>; one ACL → many subnets, but a subnet has <b>only one ACL</b> at a time; unassigned subnet → <b>default ACL</b><br>
+        • Rules: <b>allow and deny</b>; separate inbound and outbound<br>
+        • <b>Default ACL allows</b> all; <b>new custom ACL denies</b> all until rules added<br>
+        • <b>Stateless</b>: return traffic needs a rule the other way<br>
+        • Processing: <b>numbered order</b>, lowest matching rule wins</p></div>
+    </div>
+    <table>
+      <tr><th>Attribute</th><th>Security group · Network ACL</th></tr>
+      <tr><td>Scope</td><td class="a">Resource · Subnet</td></tr>
+      <tr><td>Rules</td><td class="a">Allow · Allow and deny</td></tr>
+      <tr><td>State</td><td class="a">Stateful · Stateless</td></tr>
+      <tr><td>Processing</td><td class="a">All rules apply · Numbered order</td></tr>
+    </table>
+    <p>Web server example: <span class="a">allow inbound <b>HTTP port 80</b> and <b>HTTPS port 443</b>; restrict <b>SSH</b> to an appropriate source.</span></p>
+    <div class="tip"><b>Memory hook:</b> Security <b>G</b>roup = <b>G</b>uard at the instance's door who <b>remembers</b> you (stateful). Network <b>A</b>CL = <b>A</b>irport checkpoint for the whole subnet that checks you <b>both ways</b> in <b>numbered</b> order (stateless).</div>
+  </section>
+
+  <section id="m5-route53">
+    <h2>5.6 · Amazon Route 53</h2>
+    <table>
+      <tr><th>Term</th><th>Definition</th></tr>
+      <tr><td>Amazon Route 53</td><td class="a"><b>Highly available, scalable DNS web service</b>. Routes to infrastructure <b>in and outside</b> AWS. Also does <b>domain registration</b> and <b>health checking</b>.</td></tr>
+      <tr><td>DNS</td><td class="a">Translates human-readable <b>domain names</b> (www.example.com) into <b>IP addresses</b></td></tr>
+      <tr><td>DNS resolver</td><td class="a"><b>Begins</b> locating the address when a user enters a domain name</td></tr>
+      <tr><td>Authoritative DNS server</td><td class="a"><b>Provides</b> the required address information</td></tr>
+      <tr><td>Health check</td><td class="a">Determines whether resources are <b>available and functioning</b>; used to route away from unhealthy ones</td></tr>
+    </table>
+    <p>DNS flow: <span class="a">User enters example.com → Resolver asks DNS → Authority returns the address → Application connects</span></p>
+
+    <h3>7 routing policies</h3>
+    <table>
+      <tr><th>Policy</th><th>Routes by…</th></tr>
+      <tr><td>Simple</td><td class="a">A <b>single resource</b> for a given function</td></tr>
+      <tr><td>Weighted</td><td class="a">Specified <b>proportions</b> of traffic to multiple resources</td></tr>
+      <tr><td>Latency</td><td class="a">The <b>Region with lowest latency</b> for the user</td></tr>
+      <tr><td>Failover</td><td class="a"><b>Primary or secondary</b>: alternative resource when primary is unavailable</td></tr>
+      <tr><td>Geolocation</td><td class="a"><b>User location</b>: where the DNS queries originate</td></tr>
+      <tr><td>Geoproximity</td><td class="a"><b>Resource AND user</b> location</td></tr>
+      <tr><td>Multivalue answer</td><td class="a">Returns <b>multiple values</b> (e.g. multiple healthy IP addresses)</td></tr>
+    </table>
+    <div class="tip"><b>Hook "SWLFGGM":</b> "<b>S</b>ome <b>W</b>ise <b>L</b>lamas <b>F</b>ly <b>G</b>oing <b>G</b>lobal <b>M</b>onthly."</div>
+    <h3>Failover</h3>
+    <p class="a">DNS query for app.example.com → Route 53 checks health of primary → <b>Healthy: return primary IP</b> / <b>Not healthy: return secondary IP</b>. Keeps a multi-Region app accessible when one deployment fails.</p>
+  </section>
+
+  <section id="m5-cloudfront">
+    <h2>5.7 · Amazon CloudFront</h2>
+    <table>
+      <tr><th>Term</th><th>Definition</th></tr>
+      <tr><td>Amazon CloudFront</td><td class="a"><b>CDN service</b>: delivers data, apps, content with <b>low latency and high transfer speeds</b> using a worldwide network of <b>edge locations</b>. Delivers <b>static</b> (images, files) and <b>dynamic</b> (app-generated) content.</td></tr>
+      <tr><td>Content delivery network (CDN)</td><td class="a"><b>Geographically distributed</b> system that delivers content closer to users by storing copies nearby</td></tr>
+      <tr><td>Latency</td><td class="a">The <b>delay</b> when transmitting data across a network; grows with distance (more router <b>hops</b>)</td></tr>
+      <tr><td>Edge location</td><td class="a">Data centers <b>close to users</b> that cache <b>popular / frequently requested</b> content</td></tr>
+      <tr><td>Regional edge cache</td><td class="a">Caches content <b>not popular enough to stay at an edge location</b>; sits <b>between the origin and edge locations</b></td></tr>
+      <tr><td>Origin</td><td class="a">Where the <b>original version</b> of content is stored; AWS resources can be origins</td></tr>
+    </table>
+    <h3>Cache hit vs miss (/logo.png)</h3>
+    <div class="vs">
+      <div><h4>HIT</h4><p class="a">Object is at the edge → return cached file. <b>Origin not contacted.</b></p></div>
+      <div><h4>MISS</h4><p class="a">Not at the edge → <b>fetch from origin</b>, return the file, <b>save a copy</b> for later requests.</p></div>
+    </div>
+    <h3>5 benefits</h3>
+    <table>
+      <tr><th>Benefit</th><th>Why</th></tr>
+      <tr><td>Fast</td><td class="a">Globally distributed network puts content closer to users</td></tr>
+      <tr><td>Global</td><td class="a">AWS edge infrastructure serves users around the world</td></tr>
+      <tr><td>Secure</td><td class="a">Secure delivery; integrates with AWS security services</td></tr>
+      <tr><td>Scalable</td><td class="a">Handles changing levels of content requests</td></tr>
+      <tr><td>Cost-effective</td><td class="a"><b>Pay-as-you-go</b>; no need to build your own CDN</td></tr>
+    </table>
+    <p>Caching also <span class="a">reduces the traffic that must repeatedly reach the origin.</span></p>
+
+    <h3>Module 5 summary: one path</h3>
+    <p class="a">User requests a name → <b>Route 53</b> directs the query → <b>CloudFront</b> serves or fetches content → <b>VPC</b> resources process the request.<br><i>Addressing identifies. Routing chooses a path. Security filters. Caching accelerates delivery.</i></p>
+  </section>
+
+  <section id="m5-lab">
+    <h2>Lab: Design a VPC (Module 5)</h2>
+    <p class="lead">Draw a VPC architecture in Draw.io (app.diagrams.net) with the <b>AWS 2026</b> shapes, export as PNG into MS Word, explain how it meets the scenario. Rubric: 4 criteria × 10 = 40 pts.</p>
+    <table>
+      <tr><th>Scenario requirement</th><th>How the design meets it</th></tr>
+      <tr><td>Web server and database server in separate subnets</td><td class="a">Web server in a <b>public subnet</b>; database (customer data) in a <b>private subnet</b></td></tr>
+      <tr><td>First address 10.0.0.0; each subnet 256 total IPv4 addresses</td><td class="a">VPC starts at <b>10.0.0.0</b>; each subnet is a <b>/24</b> (2<sup>8</sup> = 256, 251 usable)</td></tr>
+      <tr><td>Customers can always access the web server</td><td class="a">Public subnet with a route <b>0.0.0.0/0 → internet gateway</b>, a public IP, and SG rules allowing web traffic</td></tr>
+      <tr><td>Database can reach the internet for patch updates</td><td class="a">Private subnet routes 0.0.0.0/0 → <b>NAT gateway</b> in the public subnet (outbound only)</td></tr>
+      <tr><td>Highly available + at least one custom firewall layer</td><td class="a">Subnets in <b>multiple Availability Zones</b>; <b>security groups</b> (and/or network ACLs) around the servers</td></tr>
+    </table>
+    <table>
+      <tr><th>Draw.io category</th><th>Shapes</th></tr>
+      <tr><td>AWS / Groups</td><td class="a">AWS Cloud, Region, VPC, Availability Zones, subnets, security groups</td></tr>
+      <tr><td>AWS / Compute</td><td class="a">Web server and database server icons</td></tr>
+      <tr><td>AWS / Network &amp; Content Delivery</td><td class="a">Elastic Network Interface, Internet Gateway, NAT Gateway</td></tr>
+    </table>
+    <p class="muted"><small>Module 4's AWS Academy lab (Introduction to AWS IAM) has no handout text in the materials; review the IAM section (users, groups, policies, roles, least privilege) for it.</small></p>
+  </section>
+
+  <!-- ========================= CROSS-MODULE ========================= -->
+
+  <section id="confused">
+    <h2>Commonly confused</h2>
+    <p class="lead">The exam likes to swap these.</p>
+    <div class="warn"><b>Security OF vs IN the cloud:</b> AWS = <b>OF</b> (facilities, hardware, virtualization). Customer = <b>IN</b> (data, guest OS, patches, security groups). "Patch the guest OS" is always the <b>customer</b>.</div>
+    <div class="warn"><b>Authentication vs authorization:</b> Authentication = <b>who are you</b> (credentials, MFA). Authorization = <b>what may you do</b> (policies).</div>
+    <div class="warn"><b>IAM role vs IAM user:</b> a user has permanent credentials; a role gives <b>temporary</b> credentials when assumed. An AWS service needing access → <b>role</b>.</div>
+    <div class="warn"><b>IAM policy vs SCP:</b> IAM policies <b>grant</b> permissions. SCPs <b>never grant</b>; they cap the maximum for accounts/OUs/organizations.</div>
+    <div class="warn"><b>IAM vs Cognito:</b> IAM = access to <b>AWS resources</b>. Cognito = <b>app users</b> signing up/in to web or mobile apps.</div>
+    <div class="warn"><b>KMS vs ACM:</b> KMS = <b>cryptographic keys</b> (HSMs, data encryption). ACM = <b>SSL/TLS certificates</b> (data in transit).</div>
+    <div class="warn"><b>CloudTrail vs Config vs Artifact:</b> CloudTrail = <b>who did what, when, to which resource</b>. Config = <b>resource configurations</b> and their changes, checked against requirements. Artifact = <b>compliance reports and agreements</b>.</div>
+    <div class="warn"><b>IAM policy vs bucket policy vs ACL:</b> IAM policy is attached to an <b>identity</b>; bucket policy to the <b>bucket</b>; ACL grants to accounts/groups and is <b>legacy</b>.</div>
+    <div class="warn"><b>Shield Standard vs Advanced:</b> Standard = <b>no additional charge</b>, common network/transport-layer attacks. Advanced = <b>extra</b> capabilities for greater needs.</div>
+    <div class="warn"><b>VPC vs subnet scope:</b> VPC = <b>one Region, many AZs</b>. Subnet = <b>one AZ</b>.</div>
+    <div class="warn"><b>Internet gateway vs NAT gateway:</b> IGW = two-way VPC ↔ internet (public subnets). NAT = <b>outbound-only</b> for private subnets, and the NAT gateway itself sits in the <b>public</b> subnet.</div>
+    <div class="warn"><b>Security group vs network ACL:</b> SG = instance, allow-only, <b>stateful</b>, all rules. NACL = subnet, allow + deny, <b>stateless</b>, numbered order (lowest first).</div>
+    <div class="warn"><b>Default posture:</b> new <b>SG</b> = no inbound, outbound allowed. <b>Default NACL</b> = allows all. <b>New custom NACL</b> = denies all.</div>
+    <div class="warn"><b>Geolocation vs geoproximity vs latency:</b> Geolocation = where the <b>query comes from</b>. Geoproximity = location of <b>resources and users</b>. Latency = <b>fastest Region</b> for the user.</div>
+    <div class="warn"><b>Edge location vs Regional edge cache vs origin:</b> Edge = near users, popular content. Regional edge cache = less-popular content, <b>between</b> origin and edge. Origin = the <b>original</b> copy.</div>
+    <div class="warn"><b>Elastic IP vs public IPv4:</b> both public, but the Elastic IP is <b>static</b> and stays with the account <b>until released</b>.</div>
+    <div class="warn"><b>/16 vs /24:</b> the <b>bigger</b> number is the <b>smaller</b> network. /16 = 65,536; /24 = 256.</div>
+    <div class="warn"><b>Route 53 vs CloudFront:</b> Route 53 = <b>DNS</b> (names → IPs, routing policies, health checks). CloudFront = <b>CDN</b> (caching at edge locations).</div>
+  </section>
+
+  <section id="counts">
+    <h2>Counts / lists to memorize</h2>
+    <table>
+      <tr><th>How many…</th><th>Answer</th></tr>
+      <tr><td>IAM components</td><td class="a"><b>4</b>: users, groups, roles, policies</td></tr>
+      <tr><td>IAM access steps</td><td class="a"><b>4</b>: credentials → authenticate → authorize → access</td></tr>
+      <tr><td>Root user precautions</td><td class="a"><b>5</b>: strong password, MFA, keep private, no access keys unless required, root-only tasks</td></tr>
+      <tr><td>New-account steps</td><td class="a"><b>3</b>: root user, contacts, visibility</td></tr>
+      <tr><td>CloudTrail questions</td><td class="a"><b>4</b>: who, what, when, which</td></tr>
+      <tr><td>Contact matters AWS communicates about</td><td class="a"><b>4</b>: account, billing, operations, security</td></tr>
+      <tr><td>Where an SCP can apply</td><td class="a"><b>3</b>: organization, OU, member account</td></tr>
+      <tr><td>Shield tiers</td><td class="a"><b>2</b>: Standard, Advanced</td></tr>
+      <tr><td>Data states</td><td class="a"><b>2</b>: at rest, in transit</td></tr>
+      <tr><td>Services listed for encryption at rest</td><td class="a"><b>4</b>: S3, EBS, EFS, RDS</td></tr>
+      <tr><td>S3 access safeguards</td><td class="a"><b>4</b>: Block Public Access, IAM policy, bucket policy, ACL</td></tr>
+      <tr><td>Compliance program areas</td><td class="a"><b>3</b>: certifications &amp; attestations; laws, regulations &amp; privacy; alignments &amp; frameworks</td></tr>
+      <tr><td>Factors for which compliance applies</td><td class="a"><b>4</b>: industry, location, workloads, types of data</td></tr>
+      <tr><td>Module 4 control decisions</td><td class="a"><b>6</b></td></tr>
+      <tr><td>Service model examples each</td><td class="a"><b>3</b> per model (IaaS: EC2/EBS/VPC · PaaS: RDS/Beanstalk/Lambda · SaaS: Trusted Advisor/Shield/Chime)</td></tr>
+      <tr><td>Bits in IPv4 / IPv6 / each IPv4 octet</td><td class="a"><b>32 / 128 / 8</b></td></tr>
+      <tr><td>Private IPv4 ranges</td><td class="a"><b>3</b>: 10.x, 172.16–172.31, 192.168.x</td></tr>
+      <tr><td>OSI layers</td><td class="a"><b>7</b></td></tr>
+      <tr><td>Addresses AWS reserves per subnet</td><td class="a"><b>5</b>: first 4 + last 1</td></tr>
+      <tr><td>Usable addresses in a /24 subnet</td><td class="a"><b>251</b> (of 256)</td></tr>
+      <tr><td>Addresses in a /16</td><td class="a"><b>65,536</b></td></tr>
+      <tr><td>VPC components named</td><td class="a"><b>5</b>: subnets, route tables, internet gateways, network ACLs, security groups (+ elastic network interface)</td></tr>
+      <tr><td>Conditions for internet access</td><td class="a"><b>4</b>: IGW attached, route to IGW, public IP, security rules</td></tr>
+      <tr><td>Network decisions a request crosses</td><td class="a"><b>4</b>: identify, route, control, deliver</td></tr>
+      <tr><td>Route 53 routing policies</td><td class="a"><b>7</b>: simple, weighted, latency, failover, geolocation, geoproximity, multivalue answer</td></tr>
+      <tr><td>CloudFront benefits</td><td class="a"><b>5</b>: fast, global, secure, scalable, cost-effective</td></tr>
+      <tr><td>Common web ports</td><td class="a">HTTP <b>80</b>, HTTPS <b>443</b></td></tr>
+    </table>
+  </section>
+
+  <section id="drills">
+    <h2>Scenario → answer drills</h2>
+    <p class="lead">Read the case, answer in your head, then reveal.</p>
+    <table>
+      <tr><th>Scenario</th><th>Answer</th></tr>
+      <tr><td>An AWS service must access another AWS resource without storing permanent credentials</td><td class="a">IAM <b>role</b> (temporary credentials)</td></tr>
+      <tr><td>Ten analysts need the same read-only permissions</td><td class="a">Put them in an IAM <b>group</b>; attach a policy that follows <b>least privilege</b></td></tr>
+      <tr><td>One policy allows deleting objects, another policy denies it</td><td class="a"><b>Denied</b>: explicit deny overrides allow</td></tr>
+      <tr><td>No policy mentions an action</td><td class="a"><b>Denied</b> by default</td></tr>
+      <tr><td>Block a service across all accounts in an OU, regardless of IAM policies</td><td class="a"><b>SCP</b></td></tr>
+      <tr><td>Group dev, test, and prod accounts and get one combined bill</td><td class="a"><b>AWS Organizations</b> (OUs + consolidated billing)</td></tr>
+      <tr><td>Investigate who deleted an EC2 instance and when</td><td class="a"><b>AWS CloudTrail</b></td></tr>
+      <tr><td>A surprise spike in the monthly bill</td><td class="a">Review <b>billing and usage</b>: unexpected charges may signal activity to investigate</td></tr>
+      <tr><td>Create and control encryption keys, with key use recorded</td><td class="a"><b>AWS KMS</b> (HSMs, CloudTrail integration)</td></tr>
+      <tr><td>Enable HTTPS on a website with a certificate</td><td class="a"><b>AWS Certificate Manager (ACM)</b></td></tr>
+      <tr><td>A shopping app needs customer sign-up and sign-in</td><td class="a"><b>Amazon Cognito</b></td></tr>
+      <tr><td>A site is flooded with malicious traffic to make it unavailable</td><td class="a">DDoS → <b>AWS Shield</b> (Standard at no extra charge; Advanced for more)</td></tr>
+      <tr><td>Make sure no S3 bucket in the account is publicly accessible</td><td class="a"><b>S3 Block Public Access</b></td></tr>
+      <tr><td>Check whether resources match the company's required configuration</td><td class="a"><b>AWS Config</b></td></tr>
+      <tr><td>An auditor asks for AWS's compliance reports</td><td class="a"><b>AWS Artifact</b></td></tr>
+      <tr><td>Who patches the OS on EC2? Who secures the data center?</td><td class="a"><b>Customer</b> · <b>AWS</b></td></tr>
+      <tr><td>How many usable IPs in 10.0.3.0/24?</td><td class="a">256 − 5 = <b>251</b></td></tr>
+      <tr><td>Subnet A is 10.0.1.0/24. Is 10.0.1.0/25 OK for Subnet B?</td><td class="a"><b>No</b>, it overlaps Subnet A. Use e.g. 10.0.2.0/24.</td></tr>
+      <tr><td>Instance has a public IP, SG allows HTTPS, IGW is attached, still no internet</td><td class="a">Add route <b>0.0.0.0/0 → internet gateway</b></td></tr>
+      <tr><td>Database in a private subnet needs to download patches</td><td class="a"><b>NAT gateway</b> in a public subnet; private route 0.0.0.0/0 → NAT</td></tr>
+      <tr><td>Need a public IP that doesn't change and stays with the account</td><td class="a"><b>Elastic IP</b></td></tr>
+      <tr><td>Two instances in one subnet need different firewall rules</td><td class="a">Different <b>security groups</b> (instance level)</td></tr>
+      <tr><td>Block one malicious IP range for a whole subnet</td><td class="a"><b>Network ACL</b> deny rule (SGs can't deny)</td></tr>
+      <tr><td>NACL allows inbound port 80, but responses never leave</td><td class="a">NACLs are <b>stateless</b>: add an outbound rule for the return traffic</td></tr>
+      <tr><td>NACL rule 100 allows port 80, rule 200 denies port 80</td><td class="a"><b>Allowed</b>: lowest numbered matching rule wins</td></tr>
+      <tr><td>Just created a custom NACL and now nothing works</td><td class="a">New custom NACLs <b>deny all</b> until rules are added</td></tr>
+      <tr><td>Send 90% of traffic to v1 and 10% to v2</td><td class="a"><b>Weighted</b> routing</td></tr>
+      <tr><td>Send users to the Region that answers fastest</td><td class="a"><b>Latency</b> routing</td></tr>
+      <tr><td>Serve users based on the country their DNS query comes from</td><td class="a"><b>Geolocation</b> routing</td></tr>
+      <tr><td>Route based on both where the resources and the users are</td><td class="a"><b>Geoproximity</b> routing</td></tr>
+      <tr><td>Switch to a backup site if the primary fails a health check</td><td class="a"><b>Failover</b> routing + health checks</td></tr>
+      <tr><td>Return several healthy IP addresses for one name</td><td class="a"><b>Multivalue answer</b> routing</td></tr>
+      <tr><td>Users far from the origin complain of slow image loads</td><td class="a"><b>CloudFront</b>: cache at edge locations to cut latency</td></tr>
+      <tr><td>A requested file is already at the edge</td><td class="a">Cache <b>hit</b>: served from cache, origin not contacted</td></tr>
+      <tr><td>Content not popular enough to stay at the edge</td><td class="a">Held at a <b>Regional edge cache</b></td></tr>
+    </table>
+  </section>
+</main>
+
+<script>
+  const btn = document.getElementById("toggle");
+  btn.addEventListener("click", () => {
+    const on = document.body.classList.toggle("hide-answers");
+    btn.setAttribute("aria-pressed", on);
+    btn.textContent = on ? "Show answers" : "Hide answers";
+    document.querySelectorAll(".a.shown").forEach((el) => el.classList.remove("shown"));
+  });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest(".a");
+    if (a && document.body.classList.contains("hide-answers")) a.classList.toggle("shown");
+  });
+</script>
+<script src="../../../app/offline.js" data-root="../../../"></script>
+</body>
+</html>

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Net Tech Reviewer · Prelims</title>
+  <link rel="stylesheet" href="../../../app/style.css">
+  <link rel="stylesheet" href="../../../app/notes.css">
+  <link rel="manifest" href="../../../manifest.webmanifest">
+  <meta name="theme-color" content="#2f5bd3">
+  <link rel="icon" href="../../../app/icon-192.png">
+  <link rel="apple-touch-icon" href="../../../app/icon-192.png">
+</head>
+<body>
+<main class="notes">
+  <p class="crumbs">Prelims · Network Technology 2 · Handouts 01–03</p>
+  <header>
+    <h1>Net Tech Reviewer</h1>
+    <div class="toolbar">
+      <button id="toggle" aria-pressed="false">Hide answers</button>
+      <a href="../../../index.html">← Back to quiz</a>
+    </div>
+  </header>
+  <p class="muted">AWS Cloud Foundations, Modules 01–03. Turn on <b>Hide answers</b> to test yourself: answers blur, and you click one to reveal it.</p>
+
+  <nav class="toc">
+    <a href="#m1-basics">1 · Cloud basics</a>
+    <a href="#m1-models">2 · Service &amp; deployment models</a>
+    <a href="#m1-advantages">3 · Six advantages</a>
+    <a href="#m1-aws">4 · AWS, web services, access</a>
+    <a href="#m1-caf">5 · AWS CAF</a>
+    <a href="#m2-pricing">6 · Pricing</a>
+    <a href="#m2-tco">7 · TCO &amp; calculator</a>
+    <a href="#m2-org">8 · AWS Organizations</a>
+    <a href="#m2-billing">9 · Billing tools</a>
+    <a href="#m2-support">10 · Support</a>
+    <a href="#m3-infra">11 · Global infrastructure</a>
+    <a href="#m3-services">12 · Service categories</a>
+    <a href="#m3-scope">13 · Scope</a>
+    <a href="#labs">Labs</a>
+    <a href="#confused">Commonly confused</a>
+    <a href="#counts">Counts</a>
+    <a href="#drills">Scenario → answer</a>
+  </nav>
+
+  <!-- ============ MODULE 1 ============ -->
+  <section id="m1-basics">
+    <h2>1 · Cloud computing basics <span class="tag">Module 01</span></h2>
+    <p class="lead">Know the definition word for word. Then know how the traditional model and the cloud model differ.</p>
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>Cloud computing</td><td class="a">The <b>on-demand delivery</b> of computing resources <b>over the internet</b> with <b>pay-as-you-go</b> pricing. The provider owns, operates, and maintains the infrastructure, and the customer reaches it over the internet.</td></tr>
+      <tr><td>Cloud resources (6)</td><td class="a">Compute power, storage, databases, networking, applications, other IT services. They are hosted in large data centers around the world and work as <b>building blocks</b>.</td></tr>
+      <tr><td>Infrastructure as software</td><td class="a">Resources are created, configured, modified, and removed through <b>software interfaces</b> instead of physical installation.</td></tr>
+      <tr><td>Benefits of infrastructure as software (4)</td><td class="a">Create when needed · modify within minutes · scale up or down automatically with demand · terminate immediately when no longer needed</td></tr>
+      <tr><td>Routine tasks the cloud removes</td><td class="a">Hardware <b>procurement</b>, <b>capacity planning</b>, infrastructure <b>maintenance</b>. The provider handles them.</td></tr>
+    </table>
+
+    <h3>Traditional vs cloud computing model</h3>
+    <div class="vs">
+      <div><h4>Traditional (on-premises)</h4><p class="a">You buy your own servers, network, and storage and put them in a company-owned or leased data center. You must <b>forecast capacity</b> before you know the demand. Overestimate and resources sit unused. Underestimate and you buy more, with delays and extra cost. A new website can take <b>weeks or months</b> to go live.</p></div>
+      <div><h4>Cloud</h4><p class="a">Infrastructure is treated as <b>software</b>. Virtual servers, storage, databases, and networks are provisioned <b>on demand</b> and adjusted as workloads change. The provider does procurement, maintenance, and capacity planning, so teams focus on applications and business goals.</p></div>
+    </div>
+
+    <h3>On-premises responsibilities (7)</h3>
+    <p class="a">Purchasing hardware · allocating physical space · providing physical security · hiring technical personnel · planning future capacity · maintenance and upgrades · replacing aging equipment</p>
+  </section>
+
+  <section id="m1-models">
+    <h2>2 · Service models &amp; deployment models <span class="tag">Module 01</span></h2>
+    <p class="lead">Service models tell you <b>who manages what</b>. Deployment models tell you <b>where it runs</b>. Don't mix them up.</p>
+
+    <h3>3 cloud service models</h3>
+    <table>
+      <tr><th>Model</th><th>What it gives · who manages what</th></tr>
+      <tr><td>IaaS<br><small class="muted">Infrastructure as a Service</small></td><td class="a">The basic building blocks: <b>virtual servers, networking, data storage</b>. The customer manages the <b>OS, applications, and data</b> and the provider manages the physical infrastructure. This model gives the <b>most control</b>. It fits organizations that need flexibility.</td></tr>
+      <tr><td>PaaS<br><small class="muted">Platform as a Service</small></td><td class="a">A <b>ready-to-use development platform</b> to build, test, deploy, and manage apps. The provider manages the <b>hardware, OS, and supporting software</b>, so developers focus on the application.</td></tr>
+      <tr><td>SaaS<br><small class="muted">Software as a Service</small></td><td class="a"><b>Fully functional software</b> delivered over the internet. The provider manages the app, infrastructure, maintenance, and updates. Users access it through a browser or client app. It is the <b>simplest</b> model for the customer. Example: <b>web-based email</b>.</td></tr>
+    </table>
+    <div class="tip"><b>Control ladder:</b> IaaS → PaaS → SaaS. Customer management <b>decreases</b> as you go right. "Most control" means IaaS and "simplest" means SaaS.</div>
+
+    <h3>3 deployment models</h3>
+    <table>
+      <tr><th>Model</th><th>Description</th></tr>
+      <tr><td>Cloud</td><td class="a">Everything runs <b>fully in the provider's infrastructure</b>. Apps are built in the cloud or migrated there.</td></tr>
+      <tr><td>Hybrid</td><td class="a">Cloud resources <b>combined with existing on-premises</b> infrastructure. Used for <b>gradual migration</b> or for integrating with existing apps.</td></tr>
+      <tr><td>On-Premises (Private Cloud)</td><td class="a">Resources stay in the organization's <b>own facilities</b> and use virtualization and resource management tools. It gives more control but fewer cloud benefits, and it <b>resembles traditional IT</b>.</td></tr>
+    </table>
+    <p>Selection factors: <span class="a">flexibility, control, security, existing infrastructure (the slides add the migration path)</span></p>
+
+    <h3>AWS vs traditional IT (slide mapping)</h3>
+    <table>
+      <tr><th>Area</th><th>Traditional → AWS</th></tr>
+      <tr><td>Security</td><td class="a">Firewalls → <b>Security groups</b> · ACLs → <b>Network ACLs</b> · Administrators → <b>IAM</b></td></tr>
+      <tr><td>Networking</td><td class="a">Router, network pipeline, switch → <b>Elastic Load Balancing, Amazon VPC</b></td></tr>
+      <tr><td>Compute</td><td class="a">On-premises servers → <b>AMI, Amazon EC2 instances</b></td></tr>
+      <tr><td>Storage &amp; database</td><td class="a">DAS, SAN, NAS, RDBMS → <b>Amazon EBS, Amazon EFS, Amazon S3, Amazon RDS</b></td></tr>
+    </table>
+    <div class="tip">Why it matters: familiar concepts still apply, so the move to the cloud is easier. AWS can do nearly every task a physical data center does.</div>
+  </section>
+
+  <section id="m1-advantages">
+    <h2>3 · Six advantages of cloud computing <span class="tag">Module 01</span></h2>
+    <table>
+      <tr><th>Advantage</th><th>Key idea</th></tr>
+      <tr><td>1. Trade capital expense for variable expense</td><td class="a">Replace upfront <b>CapEx</b> (buying servers before using them) with variable <b>OpEx</b>: pay only for what you consume. You avoid paying for underutilized infrastructure and can budget better.</td></tr>
+      <tr><td>2. Benefit from massive economies of scale</td><td class="a">Providers serve <b>millions of customers</b> and buy hardware in <b>enormous quantities</b>. The savings reach customers as <b>lower prices</b>, so you get enterprise-grade resources without building data centers.</td></tr>
+      <tr><td>3. Stop guessing capacity</td><td class="a">Avoid <b>overprovisioning</b> (too much, idle equipment) and <b>underprovisioning</b> (too little, poor performance and outages). Scale up and down with demand.</td></tr>
+      <tr><td>4. Increase speed and agility</td><td class="a">Provision servers, databases, storage, and networking <b>in minutes</b> through the console or automated tools. You can experiment faster and respond to customers, markets, and technology changes.</td></tr>
+      <tr><td>5. Stop spending money running and maintaining data centers</td><td class="a">The provider handles facilities, power, cooling, physical security, and staff. Your IT staff focus on <b>development, innovation, and business improvement</b>.</td></tr>
+      <tr><td>6. Go global in minutes</td><td class="a">Deploy in <b>multiple Regions</b> worldwide without building data centers. This brings <b>lower latency</b> (closer to users) and <b>better availability</b> (regional distribution).</td></tr>
+    </table>
+    <div class="tip"><b>Slide short names:</b> Variable expense · Economies of scale · Capacity · Speed · Operations · Global reach</div>
+  </section>
+
+  <section id="m1-aws">
+    <h2>4 · AWS, web services &amp; ways to interact <span class="tag">Module 01</span></h2>
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>Web service</td><td class="a">Software available over the <b>internet or a private network</b> that lets applications talk by exchanging <b>request and response</b> messages through an <b>API</b>. It uses <b>XML</b> (Extensible Markup Language) or <b>JSON</b> (JavaScript Object Notation), so it is not tied to one OS or language. It is <b>self-describing</b> through an <b>interface definition file</b> and can be discovered by other applications.</td></tr>
+      <tr><td>AWS</td><td class="a">A <b>secure cloud platform</b> with a broad collection of global cloud-based products called <b>services</b>. Resources launch immediately, can be reconfigured and scaled, and combine like <b>building blocks</b>.</td></tr>
+      <tr><td>Service categories (handout list)</td><td class="a">Compute · Storage · Database · Networking and Content Delivery · Security, Identity, and Compliance · Management and Governance · Analytics · Machine Learning · Developer Tools · Migration and Transfer · Cost Management</td></tr>
+    </table>
+
+    <h3>Simple solution example</h3>
+    <table>
+      <tr><th>Category · Service</th><th>Role</th></tr>
+      <tr><td>Networking · Amazon VPC</td><td class="a">The virtual network the services run inside</td></tr>
+      <tr><td>Compute · Amazon EC2</td><td class="a">Receives customer data and processes it in <b>one-minute batches</b></td></tr>
+      <tr><td>Storage · Amazon S3</td><td class="a">Stores <b>an object for each customer</b></td></tr>
+      <tr><td>Database · Amazon DynamoDB</td><td class="a"><b>Nonrelational</b> DB that creates an <b>index</b> to find a customer's objects for a time period</td></tr>
+    </table>
+
+    <h3>Choosing a compute service</h3>
+    <p class="lead">The choice depends on <b>business goals and technology requirements</b>.</p>
+    <table>
+      <tr><th>Requirement</th><th>Service</th></tr>
+      <tr><td>Complete control over computing resources</td><td class="a">Amazon EC2</td></tr>
+      <tr><td>Run code without managing or provisioning servers</td><td class="a">AWS Lambda</td></tr>
+      <tr><td>Deploy, manage, and scale web applications</td><td class="a">AWS Elastic Beanstalk</td></tr>
+      <tr><td>Lightweight platform for a simple web app</td><td class="a">Amazon Lightsail</td></tr>
+      <tr><td>Run hundreds of thousands of batch workloads</td><td class="a">AWS Batch</td></tr>
+      <tr><td>Run AWS infrastructure in your on-premises data center</td><td class="a">AWS Outposts</td></tr>
+      <tr><td>Containers or microservices</td><td class="a">Amazon ECS, Amazon EKS, AWS Fargate</td></tr>
+      <tr><td>Migrate an on-premises server virtualization platform</td><td class="a">VMware Cloud on AWS</td></tr>
+    </table>
+
+    <h3>3 ways to interact with AWS</h3>
+    <table>
+      <tr><th>Method</th><th>Key words</th></tr>
+      <tr><td>AWS Management Console</td><td class="a"><b>Graphical</b> interface with menus, forms, and visual controls. Brand-new features may not be fully in the console at first.</td></tr>
+      <tr><td>AWS CLI</td><td class="a">Individual <b>commands or scripts</b> on Linux, macOS, or Windows. Best for <b>automating repeated tasks</b>.</td></tr>
+      <tr><td>SDKs</td><td class="a">Access AWS <b>from your code</b> (Java, Python, and others). Used to integrate AWS into apps and to deploy, manage, and monitor systems through code.</td></tr>
+    </table>
+    <div class="tip">All three sit on a <b>common REST-like API</b>, the foundation of AWS.</div>
+  </section>
+
+  <section id="m1-caf">
+    <h2>5 · AWS Cloud Adoption Framework (CAF) <span class="tag">Module 01</span></h2>
+    <p class="lead">CAF gives <b>guidance and best practices</b> so adoption is comprehensive across the organization and the IT lifecycle. It speeds adoption by finding <b>gaps in skills and processes</b> first. It aligns <b>people, processes, and technology</b>. Leaders map the current state, the target state, and the transition between them. The guidance comes in <b>6 perspectives</b>, each made of <b>capabilities</b> owned by stakeholders.</p>
+    <div class="vs">
+      <div><h4>Business capabilities</h4><p class="a">Business · People · Governance</p></div>
+      <div><h4>Technical capabilities</h4><p class="a">Platform · Security · Operations</p></div>
+    </div>
+    <table>
+      <tr><th>Perspective</th><th>Focus · capabilities · stakeholders</th></tr>
+      <tr><td>Business</td><td class="a"><b>Focus:</b> IT supports business objectives; IT investments give measurable results.<br><b>Capabilities:</b> IT finance, IT strategy, benefits realization, business risk management.<br><b>Stakeholders:</b> business managers, finance managers, budget owners, strategy stakeholders. They build the <b>business case</b> and prioritize initiatives.</td></tr>
+      <tr><td>People</td><td class="a"><b>Focus:</b> prepare the <b>workforce</b>.<br><b>Capabilities:</b> resource, incentive, career, and training management, plus organizational change management.<br><b>Stakeholders:</b> HR, staffing, and people managers. They find <b>skills gaps</b> and plan training.</td></tr>
+      <tr><td>Governance</td><td class="a"><b>Focus:</b> align IT strategy with business goals; maximize IT value and minimize risk.<br><b>Capabilities:</b> portfolio management, program and project management, business performance measurement, license management.<br><b>Stakeholders:</b> CIO, program managers, enterprise architects, business analysts, portfolio managers.</td></tr>
+      <tr><td>Platform</td><td class="a"><b>Focus:</b> design, implement, and manage cloud <b>infrastructure</b>.<br><b>Capabilities:</b> compute, network, storage, and database provisioning; systems and solution architecture; application development.<br><b>Stakeholders:</b> CTO, IT managers, solutions architects. They define the target architecture and migrate workloads.</td></tr>
+      <tr><td>Security</td><td class="a"><b>Focus:</b> meet security objectives.<br><b>Capabilities:</b> identity and access management, detective controls, infrastructure security, data protection, incident response.<br><b>Stakeholders:</b> CISO, IT security managers, IT security analysts. The goal is visibility, auditability, control, and agility.</td></tr>
+      <tr><td>Operations</td><td class="a"><b>Focus:</b> <b>day-to-day</b> operations after implementation.<br><b>Capabilities:</b> service monitoring, app performance monitoring, resource inventory management, release and change management, reporting and analytics, business continuity and disaster recovery, IT service catalog management.<br><b>Stakeholders:</b> IT operations managers, IT support managers.</td></tr>
+    </table>
+    <div class="tip"><b>Memory hook "BPG / PSO":</b> <b>B</b>usiness <b>P</b>eople <b>G</b>overnance = business side. <b>P</b>latform <b>S</b>ecurity <b>O</b>perations = technical side. Match the C-level: <b>CIO → Governance</b>, <b>CTO → Platform</b>, <b>CISO → Security</b>.</div>
+  </section>
+
+  <!-- ============ MODULE 2 ============ -->
+  <section id="m2-pricing">
+    <h2>6 · Fundamentals of pricing <span class="tag">Module 02</span></h2>
+    <p class="lead">AWS uses a <b>utility-style</b> model: you pay for what you consume. The amount depends on the service, configuration, usage level, and pricing option.</p>
+    <h3>3 cost drivers</h3>
+    <table>
+      <tr><th>Driver</th><th>How it's charged</th></tr>
+      <tr><td>Compute</td><td class="a">By the <b>hour or second</b>, depending on the service and instance type</td></tr>
+      <tr><td>Storage</td><td class="a">By the amount stored, usually <b>per GB</b></td></tr>
+      <tr><td>Data transfer</td><td class="a"><b>Inbound is generally free</b>. <b>Outbound</b> is charged per GB, aggregated across services. Transfer within the same Region is often free, with exceptions. Always verify current rates.</td></tr>
+    </table>
+
+    <h3>Pricing philosophy: flexibility (4 principles)</h3>
+    <table>
+      <tr><th>Principle</th><th>Meaning</th></tr>
+      <tr><td>Pay for what you use</td><td class="a">No big upfront spend. Use resources while needed and stop them when not, with no long-term contract for on-demand.</td></tr>
+      <tr><td>Pay less when you reserve</td><td class="a">Reserve capacity (Reserved Instances) for a lower price than on-demand. Budgets become more predictable.</td></tr>
+      <tr><td>Pay less when you use more</td><td class="a"><b>Tiered</b> or volume pricing: the cost per unit drops as usage rises. Storage options vary by access frequency and performance.</td></tr>
+      <tr><td>Pay even less as AWS grows</td><td class="a">Economies of scale come back as <b>lower prices</b> or <b>better resources at no extra charge</b>.</td></tr>
+    </table>
+
+    <h3>Reserved Instance options</h3>
+    <table>
+      <tr><th>Option</th><th>Upfront · discount</th></tr>
+      <tr><td>AURI: All Upfront</td><td class="a">Largest upfront payment and generally the <b>largest discount</b></td></tr>
+      <tr><td>PURI: Partial Upfront</td><td class="a">Part paid upfront, with a <b>lower discount than AURI</b></td></tr>
+      <tr><td>NURI: No Upfront</td><td class="a">No upfront payment and the <b>smallest discount</b>, but it <b>preserves the most capital</b></td></tr>
+    </table>
+    <div class="tip">More money upfront means a bigger discount. Less upfront means more cash kept for other projects.</div>
+
+    <h3>Other pricing items</h3>
+    <table>
+      <tr><td>Custom pricing</td><td class="a">For <b>high-volume projects</b> with unique technical or business needs</td></tr>
+      <tr><td>AWS Free Tier</td><td class="a">For <b>new customers</b> to get hands-on practice with eligible services within set limits. Going over the limits may be charged, so monitor usage.</td></tr>
+      <tr><td>No additional charge</td><td class="a">Amazon VPC, IAM, Elastic Beanstalk, CloudFormation, automatic scaling, OpsWorks, consolidated billing. The <b>resources they create are still billable</b>, for example the extra instances that auto scaling launches.</td></tr>
+    </table>
+  </section>
+
+  <section id="m2-tco">
+    <h2>7 · Total Cost of Ownership, Pricing Calculator, benefits <span class="tag">Module 02</span></h2>
+    <div class="vs">
+      <div><h4>On-premises cost model</h4><p class="a">You buy equipment, software, licenses, facilities, and maintenance. Fixed CapEx and long planning cycles. Scaling up is costly and slow, and scaling down may not cut fixed costs. You refresh the hardware yourself.</p></div>
+      <div><h4>Cloud cost model</h4><p class="a">The provider builds and maintains the infrastructure. Costs follow consumption and you avoid big upfront spend. Resources go up or down easily. Self-service lets you focus on applications.</p></div>
+    </div>
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>TCO</td><td class="a">A financial estimate of the <b>direct and indirect costs</b> of a product, system, or environment: the purchase or service cost <b>plus</b> the cost to operate, administer, maintain, and support it. It can compare a whole environment or one workload. Used for <b>budgeting and building a business case</b>.</td></tr>
+      <tr><td>Server costs</td><td class="a">Hardware, rack chassis, PDUs, switches, OS, virtualization licenses, maintenance, facilities</td></tr>
+      <tr><td>Storage costs</td><td class="a">Disks, storage networks or switches, storage admin, power, cooling, space</td></tr>
+      <tr><td>Network costs</td><td class="a">LAN switches, load balancers, bandwidth, network admin, facilities, power, cooling, space</td></tr>
+      <tr><td>IT labor costs</td><td class="a">Server, storage, network, security, application, and operations administration</td></tr>
+    </table>
+    <div class="vs">
+      <div><h4>Direct costs</h4><p class="a">Visible: power, floor space, hardware, software, operations</p></div>
+      <div><h4>Indirect costs</h4><p class="a">Hard to isolate: supporting network and storage infrastructure, admin work, upgrades, maintenance, security, taxes</p></div>
+    </div>
+
+    <h3>AWS Pricing Calculator</h3>
+    <p class="a">A planning tool to <b>estimate the monthly cost</b> of a proposed solution <b>before building it</b>. You can find savings, model solutions, explore the calculations and price points, compare configurations, instance types, and contract terms, and <b>group services</b> by department, cost center, product, or architecture. An estimate shows the <b>first 12 months total</b>, the <b>total upfront</b>, and the <b>monthly cost</b>.</p>
+
+    <h3>Hard vs soft benefits (part of ROI)</h3>
+    <div class="vs">
+      <div><h4>Hard benefits: direct, visible</h4><p class="a">Less spending on compute, storage, networking, and security · fewer hardware and software purchases · lower operational, backup, and DR costs · less routine operations work</p></div>
+      <div><h4>Soft benefits: harder to quantify</h4><p class="a">Reuse of services and apps · developer productivity · customer satisfaction · agile processes · global reach</p></div>
+    </div>
+  </section>
+
+  <section id="m2-org">
+    <h2>8 · AWS Organizations <span class="tag">Module 02</span></h2>
+    <p class="lead">A <b>free</b> account management service. It consolidates many accounts into one organization that you manage centrally.</p>
+    <table>
+      <tr><th>Item</th><th>Details</th></tr>
+      <tr><td>Structure</td><td class="a"><b>Root</b> at the top, <b>OUs</b> as branches (containers for accounts and other OUs), <b>accounts</b> as leaves. It is an inverted tree. Each account is in one OU, and each OU has one parent.</td></tr>
+      <tr><td>Policy inheritance</td><td class="a">Policies flow <b>downward</b> from the node they are attached to. A policy can also be attached to just one account.</td></tr>
+      <tr><td>Key features (5)</td><td class="a">SCPs to centrally control service access · group accounts into OUs · APIs to automate account creation · one payment method with a consolidated view · aggregated usage that may earn volume discounts</td></tr>
+      <tr><td>Setup steps (4)</td><td class="a">1. Create the organization (the current account becomes the primary/management account; invite one account, create another member) → 2. Create 2 OUs and place the accounts → 3. Create SCPs (a type of organization control policy) → 4. Test the policies by signing in as each role, or use the <b>IAM policy simulator</b></td></tr>
+      <tr><td>Access (4)</td><td class="a">Console (browser-based) · CLI · SDKs · HTTPS Query API (CLI, SDKs, and the API are programmatic)</td></tr>
+    </table>
+    <div class="vs">
+      <div><h4>IAM policies</h4><p class="a">Apply to <b>users, groups, and roles inside one account</b>. They allow or deny a service, a resource, or a single API action. They grant or restrict permissions.</p></div>
+      <div><h4>Service control policies (SCPs)</h4><p class="a">Work at the <b>organization level</b> on accounts or OUs. They affect every IAM identity in the account, <b>including the root user</b>. They are <b>guardrails</b>.</p></div>
+    </div>
+    <div class="warn">AWS Organizations <b>does not replace IAM</b>. The two work together.</div>
+  </section>
+
+  <section id="m2-billing">
+    <h2>9 · Billing &amp; Cost Management tools <span class="tag">Module 02</span></h2>
+    <p class="lead">AWS Billing and Cost Management is where you pay bills, monitor usage, analyze spending, and plan future costs.</p>
+    <table>
+      <tr><th>Tool</th><th>What it does</th></tr>
+      <tr><td>Billing Dashboard</td><td class="a">A high-level view of <b>month-to-date</b> spend and trends. The <b>Spend Summary</b> shows last month, the MTD estimate, and this month's forecast. <b>Month-to-Date Spend by Service</b> shows the biggest services.</td></tr>
+      <tr><td>Bills page</td><td class="a"><b>Previous month's</b> costs per service, broken down by <b>Region and linked account</b></td></tr>
+      <tr><td>Cost Explorer</td><td class="a"><b>Charts</b> and historical data, a <b>forecast</b> of the next months, patterns and cost problem areas, the most-used services, and analysis by dimension (account, AZ)</td></tr>
+      <tr><td>AWS Budgets</td><td class="a">Monthly, quarterly, or yearly budgets, or custom dates. Sends <b>notifications</b> when actual or forecasted cost goes over a set amount.</td></tr>
+      <tr><td>Cost and Usage Reports</td><td class="a">The most detailed: <b>hourly or daily line items</b> with cost allocation info, delivered to an <b>Amazon S3 bucket</b></td></tr>
+    </table>
+    <div class="tip"><b>Module 3 verbs:</b> Cost and Usage Report = <b>SEE</b>, Budgets = <b>ALERT</b>, Cost Explorer = <b>ANALYZE</b>. The Pricing Calculator <b>estimates</b> before you build anything.</div>
+  </section>
+
+  <section id="m2-support">
+    <h2>10 · Technical support <span class="tag">Module 02</span></h2>
+    <p class="lead">Pick a plan by workload importance, required response time, internal expertise, and business impact.</p>
+    <h3>Support resources</h3>
+    <table>
+      <tr><td>Technical Account Manager (TAM)</td><td class="a"><b>Proactive</b> guidance, architectural review, ongoing communication, technical expertise</td></tr>
+      <tr><td>AWS Trusted Advisor</td><td class="a">Reviews your environment and recommends on <b>cost, performance, security, fault tolerance, service limits</b></td></tr>
+      <tr><td>AWS Support Concierge</td><td class="a"><b>Billing and account</b> questions and other <b>nontechnical</b> inquiries</td></tr>
+    </table>
+    <h3>4 support plans</h3>
+    <table>
+      <tr><th>Plan</th><th>Intended for</th></tr>
+      <tr><td>Basic</td><td class="a">Customer service, docs, whitepapers, forums, selected health checks. <b>No technical case support.</b></td></tr>
+      <tr><td>Developer</td><td class="a">Testing, early development, <b>nonproduction</b> work</td></tr>
+      <tr><td>Business</td><td class="a"><b>Production</b> workloads that use many services and need availability, scale, and security</td></tr>
+      <tr><td>Enterprise</td><td class="a"><b>Business- and mission-critical</b> workloads, with proactive management, launch and migration support, and a <b>TAM</b></td></tr>
+    </table>
+    <h3>5 case severity levels</h3>
+    <table>
+      <tr><td>Critical</td><td class="a">Business at risk; essential application functions unavailable</td></tr>
+      <tr><td>Urgent</td><td class="a">Significant business impact</td></tr>
+      <tr><td>High</td><td class="a">Important functions impaired or degraded</td></tr>
+      <tr><td>Normal</td><td class="a">Noncritical issue or time-sensitive development question</td></tr>
+      <tr><td>Low</td><td class="a">General development question or feature request</td></tr>
+    </table>
+    <div class="tip"><b>Order:</b> "<b>C</b>an <b>U</b> <b>H</b>elp <b>N</b>ow? <b>L</b>ater." Critical → Urgent → High → Normal → Low. The plan plus the severity decide the response.</div>
+  </section>
+
+  <!-- ============ MODULE 3 ============ -->
+  <section id="m3-infra">
+    <h2>11 · AWS Global Infrastructure <span class="tag">Module 03</span></h2>
+    <p class="lead">There are 4 components: <b>Regions, Availability Zones, data centers, Points of Presence</b>. Together they balance isolation and proximity.</p>
+    <table>
+      <tr><th>Component</th><th>Key facts</th></tr>
+      <tr><td>Region</td><td class="a">A <b>separate geographic area</b>. Regions are isolated from each other for fault tolerance and stability. Each contains <b>multiple AZs</b>. Data is <b>not auto-replicated</b> across Regions (you configure cross-Region replication). Regions talk over the <b>AWS global network backbone</b>.</td></tr>
+      <tr><td>Availability Zone</td><td class="a">An <b>isolated location within a Region</b>, built for <b>fault isolation</b>. Made of one or more discrete data centers with independent power, networking, and connectivity. AZs link through <b>high-bandwidth, low-latency private networking</b>. Use <b>multiple AZs</b> for high availability.</td></tr>
+      <tr><td>Data center</td><td class="a">The <b>physical facility</b> where compute, storage, and network processing happen. It has redundant power, networking, and connectivity, and its site is chosen to reduce risk. Traffic is redirected automatically on failure. Customers <b>don't pick a data center</b>; the AZ is the most granular choice.</td></tr>
+      <tr><td>Points of Presence</td><td class="a">Bring services <b>closer to users to lower latency</b>, not for fault isolation. They include <b>edge locations</b> (used by <b>CloudFront</b> and <b>Route 53</b>) and <b>Regional edge caches</b> (an extra cache layer for content not popular enough to stay at an edge).</td></tr>
+    </table>
+    <div class="tip"><b>Hierarchy:</b> Region ⊃ Availability Zone ⊃ data center(s). <b>Customer control:</b> Region, AZ, resource placement.</div>
+    <h3>4 factors for choosing a Region</h3>
+    <table>
+      <tr><td>Data governance &amp; legal requirements</td><td class="a">Regulatory, compliance, or <b>data residency</b> rules</td></tr>
+      <tr><td>Proximity to users</td><td class="a">A closer Region means <b>lower latency</b></td></tr>
+      <tr><td>Service availability</td><td class="a">Check that the needed services and features <b>exist in that Region</b></td></tr>
+      <tr><td>Cost</td><td class="a">Prices <b>vary by Region</b></td></tr>
+    </table>
+    <h3>CloudFront request flow</h3>
+    <p class="a">End user → <b>edge location</b> (checks the nearby cache) → <b>Regional edge cache</b> (another cache layer) → <b>origin</b> (returns the source content). A cache <b>hit</b> shortens the path; a <b>miss</b> continues toward the origin.</p>
+  </section>
+
+  <section id="m3-services">
+    <h2>12 · Service categories <span class="tag">Module 03</span></h2>
+    <p class="lead">The <b>infrastructure layer</b> (Regions, AZs, edge locations) holds up the <b>foundational services</b> (compute, networking, storage). Higher-level categories (database, analytics, apps, management, security) build on those. Module 3 stresses <b>7 categories</b>.</p>
+    <table>
+      <tr><th>Category</th><th>Purpose · services</th></tr>
+      <tr><td>Storage</td><td class="a">Object, block, file, and archival storage.<br><b>S3</b>: object storage (apps, backups, archives, analytics) · <b>EBS</b>: high-performance block storage mainly for EC2 · <b>EFS</b>: managed elastic file storage that scales automatically · <b>S3 Glacier classes</b>: low-cost archival for long-term retention</td></tr>
+      <tr><td>Compute</td><td class="a">VMs, containers, apps, serverless.<br><b>EC2</b>: resizable VMs · <b>EC2 Auto Scaling</b>: adds or removes EC2 instances · <b>Elastic Beanstalk</b>: deploy and scale web apps, AWS manages the environment · <b>Lambda</b>: code without servers · <b>ECR</b>: stores container images · <b>ECS</b>: orchestrates containers · <b>EKS</b>: Kubernetes · <b>Fargate</b>: containers with no servers or clusters to manage</td></tr>
+      <tr><td>Database</td><td class="a">Relational, key-value, document, data warehouse.<br><b>RDS</b>: managed relational · <b>Aurora</b>: MySQL- and PostgreSQL-compatible relational built for the cloud · <b>DynamoDB</b>: key-value and document, low latency at scale · <b>Redshift</b>: data warehouse for analytics and complex queries</td></tr>
+      <tr><td>Networking &amp; Content Delivery</td><td class="a">Connect, balance, route, deliver.<br><b>VPC</b>: logically isolated virtual network · <b>ELB</b>: distributes traffic across targets · <b>CloudFront</b>: global CDN · <b>Route 53</b>: DNS · <b>Transit Gateway</b>: central hub for many VPCs and on-premises networks · <b>Direct Connect</b>: dedicated private connection · <b>AWS VPN</b>: secure private tunnel</td></tr>
+      <tr><td>Security, Identity &amp; Compliance</td><td class="a">Access, encryption, compliance, protection.<br><b>IAM</b>: identities and permissions · <b>Organizations</b>: centralized account controls · <b>Cognito</b>: app sign-up and sign-in · <b>Artifact</b>: compliance reports and agreements · <b>KMS</b>: encryption keys · <b>Shield</b>: DDoS protection</td></tr>
+      <tr><td>Cost Management</td><td class="a">Analyze spend, track usage, set thresholds.<br><b>Cost and Usage Report</b>: detailed data (service, pricing, reservation info) · <b>Budgets</b>: custom budgets and alerts · <b>Cost Explorer</b>: visualize over time</td></tr>
+      <tr><td>Management &amp; Governance</td><td class="a">Access, monitor, configure, audit, optimize.<br><b>Management Console</b>: browser UI · <b>CLI</b>: command line · <b>CloudWatch</b>: metrics, logs, alarms · <b>CloudTrail</b>: records user activity and API calls · <b>Config</b>: resource inventory and config changes · <b>Auto Scaling</b>: scales supported resources · <b>Trusted Advisor</b>: recommendations · <b>Well-Architected Tool</b>: reviews against best practices</td></tr>
+    </table>
+    <div class="tip">Slide groupings for networking: <b>CONNECT</b> (VPC, Transit Gateway, Direct Connect, VPN) · <b>DISTRIBUTE</b> (ELB) · <b>ROUTE + DELIVER</b> (Route 53, CloudFront). Containers cover <b>images</b> (ECR), <b>orchestration</b> (ECS, EKS), and <b>runtime</b> (Fargate).</div>
+  </section>
+
+  <section id="m3-scope">
+    <h2>13 · Global, Regional &amp; AZ scope <span class="tag">Module 03</span></h2>
+    <p class="lead">Scope decides where a resource is configured, deployed, and available. Confirm it with the console's Region selector and the service docs.</p>
+    <table>
+      <tr><th>Example</th><th>Scope</th></tr>
+      <tr><td>AWS IAM</td><td class="a">Global service</td></tr>
+      <tr><td>Amazon Route 53</td><td class="a">Global service</td></tr>
+      <tr><td>Amazon EC2</td><td class="a">Regional service; instances launch into an <b>AZ</b></td></tr>
+      <tr><td>AWS Lambda</td><td class="a">Regional service</td></tr>
+      <tr><td>Amazon VPC</td><td class="a">Regional resource</td></tr>
+      <tr><td>Subnet</td><td class="a">Availability Zone resource</td></tr>
+    </table>
+  </section>
+
+  <section id="labs">
+    <h2>Labs</h2>
+    <table>
+      <tr><th>Lab</th><th>What you do</th></tr>
+      <tr><td>Lab 1: Cloud Computing for a Startup</td><td class="a">Make an <b>infographic</b> with an online design tool (Canva, VistaCreate, Piktochart, Google Drawings), <b>no generative AI</b>. The startup is launching an <b>online shopping website</b>. Include: title, definition, resources, traditional vs cloud, service models, deployment models, six advantages, and visuals. 40 points.</td></tr>
+      <tr><td>Lab 2: AWS Pricing Calculator</td><td class="a">At calculator.aws: Add service → choose Region → enter config → save → review → export a <b>PDF</b> (don't rename it). Scenarios: <b>1</b> web app + RDS in <b>US East (Ohio)</b> (EC2 on a 1-yr Standard RI, no upfront) · <b>2</b> Kinesis Data Streams + Redshift in <b>Asia Pacific (Tokyo)</b> · <b>3</b> SQS + Athena in <b>Europe (Ireland)</b>.</td></tr>
+      <tr><td>Lab 3: Console Clickthrough</td><td class="a">In AWS Academy, go to Module 5 and Load <b>Lab 2: Build your VPC and Launch a Web Server</b> (don't do its steps). Browse <b>All services</b> and find VPC's category. Use the Region selector (upper right) to pick <b>Europe (London)</b>. Screenshot subnets (Subnet ID, VPC ID, <b>AZ</b>) and the VPC (VPC ID, <b>IPv4 CIDR</b>). Classify <b>EC2, IAM, Lambda, Route 53</b> as global or Regional. Then click <b>End Lab</b>, not Submit.</td></tr>
+    </table>
+  </section>
+
+  <!-- ============ CROSS-MODULE ============ -->
+  <section id="confused">
+    <h2>Commonly confused</h2>
+    <div class="warn"><b>Service models vs deployment models:</b> IaaS, PaaS, and SaaS are <b>service</b> models (who manages what). Cloud, Hybrid, and On-Premises are <b>deployment</b> models (where it runs).</div>
+    <div class="warn"><b>IAM vs AWS Organizations (SCPs):</b> IAM works <b>inside one account</b> (users, groups, roles). SCPs are <b>organization-level guardrails</b> on accounts and OUs, and they even limit the root user.</div>
+    <div class="warn"><b>Pricing Calculator vs Cost Explorer:</b> the Calculator <b>estimates before you build</b>. Cost Explorer <b>analyzes actual</b> past usage and forecasts ahead.</div>
+    <div class="warn"><b>Budgets vs Cost and Usage Reports:</b> Budgets <b>track and alert</b>. CUR gives the most <b>detailed line items</b> (hourly or daily) in S3.</div>
+    <div class="warn"><b>Billing Dashboard vs Bills page:</b> the Dashboard shows <b>month-to-date</b> spend and forecasts. The Bills page shows the <b>previous month</b> by service, Region, and linked account.</div>
+    <div class="warn"><b>Trusted Advisor vs TAM vs Concierge:</b> Trusted Advisor is an automated <b>review with recommendations</b>. A TAM is a <b>person</b> giving proactive guidance (Enterprise plan). Concierge handles <b>billing and account</b> (nontechnical) questions.</div>
+    <div class="warn"><b>Availability Zone vs edge location:</b> AZs are for <b>fault isolation and resilience</b>. Edge locations are for <b>lower latency</b>. An edge location is not a substitute for multi-AZ.</div>
+    <div class="warn"><b>AZ vs data center:</b> an AZ is made of <b>one or more</b> data centers. Customers choose AZs, never data centers.</div>
+    <div class="warn"><b>EBS vs EFS vs S3:</b> EBS is <b>block</b> storage for EC2. EFS is <b>file</b> storage that scales automatically. S3 is <b>object</b> storage. Glacier is <b>archive</b> storage.</div>
+    <div class="warn"><b>RDS vs Aurora vs DynamoDB vs Redshift:</b> RDS is managed relational. Aurora is relational that is <b>MySQL- and PostgreSQL-compatible</b>. DynamoDB is <b>key-value/document</b> (nonrelational). Redshift is a <b>data warehouse</b>.</div>
+    <div class="warn"><b>ECS vs EKS vs ECR vs Fargate:</b> ECS orchestrates containers. EKS is <b>Kubernetes</b>. ECR <b>stores images</b>. Fargate runs containers <b>without servers or clusters</b>.</div>
+    <div class="warn"><b>Direct Connect vs AWS VPN vs Transit Gateway:</b> Direct Connect is a <b>dedicated</b> private connection. VPN is a <b>secure tunnel</b>. Transit Gateway is a <b>central hub</b> for many VPCs and on-premises networks.</div>
+    <div class="warn"><b>CloudWatch vs CloudTrail vs Config:</b> CloudWatch gives <b>metrics, logs, and alarms</b>. CloudTrail records <b>who did what</b> (user activity and API calls). Config tracks <b>configurations and changes</b>.</div>
+    <div class="warn"><b>EC2 Auto Scaling vs AWS Auto Scaling:</b> EC2 Auto Scaling (Compute) adds or removes <b>EC2 instances</b>. AWS Auto Scaling (Management &amp; Governance) scales <b>supported resources</b>.</div>
+    <div class="warn"><b>IAM vs Cognito:</b> IAM controls access to <b>AWS services and resources</b>. Cognito adds sign-up and sign-in for <b>your web and mobile app's users</b>.</div>
+    <div class="warn"><b>Inbound vs outbound transfer:</b> <b>inbound</b> is generally free. <b>Outbound</b> is charged per GB.</div>
+    <div class="warn"><b>"No additional charge" ≠ free:</b> IAM, VPC, CloudFormation, auto scaling, and the like are free, but the <b>resources they create are billed</b>.</div>
+    <div class="warn"><b>Hard vs soft benefits:</b> reduced spending or purchases are <b>hard</b>. Productivity, satisfaction, agility, and reach are <b>soft</b>.</div>
+    <div class="warn"><b>Overprovisioning vs underprovisioning:</b> over means <b>too much</b> (idle, wasted). Under means <b>too little</b> (poor performance, outages).</div>
+  </section>
+
+  <section id="counts">
+    <h2>Counts / lists to memorize</h2>
+    <table>
+      <tr><th>List</th><th>Count · items</th></tr>
+      <tr><td>Cloud computing resources</td><td class="a"><b>6</b>: compute power, storage, databases, networking, applications, other IT services</td></tr>
+      <tr><td>Cloud service models</td><td class="a"><b>3</b>: IaaS, PaaS, SaaS</td></tr>
+      <tr><td>Deployment models</td><td class="a"><b>3</b>: Cloud, Hybrid, On-Premises (Private Cloud)</td></tr>
+      <tr><td>Advantages of cloud computing</td><td class="a"><b>6</b>: variable expense, economies of scale, stop guessing capacity, speed and agility, stop running data centers, go global</td></tr>
+      <tr><td>Ways to interact with AWS</td><td class="a"><b>3</b>: Console, CLI, SDKs (all on a REST-like API)</td></tr>
+      <tr><td>AWS CAF perspectives</td><td class="a"><b>6</b>: Business, People, Governance (business side) · Platform, Security, Operations (technical side)</td></tr>
+      <tr><td>Capabilities per CAF perspective</td><td class="a">Business <b>4</b> · People <b>5</b> · Governance <b>4</b> · Platform <b>6</b> · Security <b>5</b> · Operations <b>7</b></td></tr>
+      <tr><td>Cost drivers</td><td class="a"><b>3</b>: compute, storage, outbound data transfer</td></tr>
+      <tr><td>Pricing philosophy principles</td><td class="a"><b>4</b>: pay for what you use, pay less when you reserve, pay less when you use more, pay even less as AWS grows</td></tr>
+      <tr><td>Reserved Instance options</td><td class="a"><b>3</b>: AURI, PURI, NURI</td></tr>
+      <tr><td>TCO cost areas</td><td class="a"><b>4</b>: server, storage, network, IT labor</td></tr>
+      <tr><td>Pricing Calculator estimate figures</td><td class="a"><b>3</b>: first 12 months total, total upfront, monthly cost</td></tr>
+      <tr><td>Setting up an organization</td><td class="a"><b>4</b> steps: create org → create OUs → create SCPs → test</td></tr>
+      <tr><td>Ways to access AWS Organizations</td><td class="a"><b>4</b>: Console, CLI, SDKs, HTTPS Query API</td></tr>
+      <tr><td>Support resources</td><td class="a"><b>3</b>: TAM, Trusted Advisor, Support Concierge</td></tr>
+      <tr><td>Support plans</td><td class="a"><b>4</b>: Basic, Developer, Business, Enterprise</td></tr>
+      <tr><td>Case severity levels</td><td class="a"><b>5</b>: Critical, Urgent, High, Normal, Low</td></tr>
+      <tr><td>Global infrastructure components</td><td class="a"><b>4</b>: Regions, AZs, data centers, Points of Presence</td></tr>
+      <tr><td>Region selection factors</td><td class="a"><b>4</b>: data governance/legal, proximity, service availability, cost</td></tr>
+      <tr><td>Points of Presence types</td><td class="a"><b>2</b>: edge locations, Regional edge caches</td></tr>
+      <tr><td>Emphasized service categories (Module 3)</td><td class="a"><b>7</b>: Storage, Compute, Database, Networking &amp; Content Delivery, Security/Identity/Compliance, Cost Management, Management &amp; Governance</td></tr>
+      <tr><td>Lab rubric totals</td><td class="a">Each lab is out of <b>40</b> points</td></tr>
+    </table>
+  </section>
+
+  <section id="drills">
+    <h2>Scenario → answer drills</h2>
+    <p class="lead">Read the scenario, say the answer, then reveal it.</p>
+    <table>
+      <tr><th>Scenario</th><th>Answer</th></tr>
+      <tr><td>Customer wants the most control: they manage the OS, apps, and data</td><td class="a">IaaS</td></tr>
+      <tr><td>Developers just want to code and deploy; no servers or OS to manage</td><td class="a">PaaS</td></tr>
+      <tr><td>Users open web email in a browser</td><td class="a">SaaS</td></tr>
+      <tr><td>Keep some systems on-premises while gradually moving the rest to the cloud</td><td class="a">Hybrid deployment</td></tr>
+      <tr><td>A company bought servers that sit idle most of the year</td><td class="a">Overprovisioning → advantage: stop guessing capacity</td></tr>
+      <tr><td>Swap a big upfront server purchase for a monthly pay-per-use bill</td><td class="a">Trade capital expense for variable expense</td></tr>
+      <tr><td>Serve users in Europe from nearby, without building a data center</td><td class="a">Go global in minutes</td></tr>
+      <tr><td>Automate a daily task with scripts</td><td class="a">AWS CLI</td></tr>
+      <tr><td>Call AWS from a Python application</td><td class="a">SDK</td></tr>
+      <tr><td>Run code with no servers to manage</td><td class="a">AWS Lambda</td></tr>
+      <tr><td>Run AWS infrastructure inside your own data center</td><td class="a">AWS Outposts</td></tr>
+      <tr><td>Migrate a VMware virtualization platform to AWS</td><td class="a">VMware Cloud on AWS</td></tr>
+      <tr><td>CFO building a business case and prioritizing cloud initiatives</td><td class="a">CAF Business Perspective</td></tr>
+      <tr><td>HR finding skills gaps and planning training</td><td class="a">CAF People Perspective</td></tr>
+      <tr><td>CIO managing the portfolio and licenses</td><td class="a">CAF Governance Perspective</td></tr>
+      <tr><td>CTO defining the target architecture and migrating workloads</td><td class="a">CAF Platform Perspective</td></tr>
+      <tr><td>CISO choosing detective controls and incident response</td><td class="a">CAF Security Perspective</td></tr>
+      <tr><td>IT support manager handling monitoring and disaster recovery</td><td class="a">CAF Operations Perspective</td></tr>
+      <tr><td>Get a discount but keep the most cash on hand</td><td class="a">NURI (No Upfront Reserved Instance)</td></tr>
+      <tr><td>Biggest Reserved Instance discount</td><td class="a">AURI (All Upfront)</td></tr>
+      <tr><td>Unit cost drops as storage usage grows</td><td class="a">Pay less when you use more (tiered pricing)</td></tr>
+      <tr><td>Estimate the monthly cost of an architecture before building it</td><td class="a">AWS Pricing Calculator</td></tr>
+      <tr><td>Get an alert when the forecast goes over the budget</td><td class="a">AWS Budgets</td></tr>
+      <tr><td>Hourly line items delivered to S3</td><td class="a">AWS Cost and Usage Reports</td></tr>
+      <tr><td>See which services and accounts drove costs over the last few months</td><td class="a">AWS Cost Explorer</td></tr>
+      <tr><td>Block a service for every account in an OU</td><td class="a">Service control policy (SCP)</td></tr>
+      <tr><td>One bill for many accounts, plus volume discounts</td><td class="a">Consolidated billing (AWS Organizations)</td></tr>
+      <tr><td>Mission-critical workload that needs a TAM</td><td class="a">Enterprise Support</td></tr>
+      <tr><td>Nonproduction testing that needs some technical guidance</td><td class="a">Developer Support</td></tr>
+      <tr><td>Billing question that isn't technical</td><td class="a">AWS Support Concierge</td></tr>
+      <tr><td>Production site completely down, business at risk</td><td class="a">Critical severity</td></tr>
+      <tr><td>Law requires data to stay in the country</td><td class="a">Region factor: data governance &amp; legal requirements</td></tr>
+      <tr><td>App must survive the failure of one location in a Region</td><td class="a">Deploy across multiple Availability Zones</td></tr>
+      <tr><td>Speed up content delivery for users around the world</td><td class="a">Amazon CloudFront (edge locations)</td></tr>
+      <tr><td>Shared file system that grows automatically</td><td class="a">Amazon EFS</td></tr>
+      <tr><td>Long-term, low-cost archive</td><td class="a">S3 Glacier storage classes</td></tr>
+      <tr><td>Run large analytics queries over years of data</td><td class="a">Amazon Redshift</td></tr>
+      <tr><td>Find out who deleted a resource and through which API call</td><td class="a">AWS CloudTrail</td></tr>
+      <tr><td>Alarm when CPU usage is high</td><td class="a">Amazon CloudWatch</td></tr>
+      <tr><td>Defend against a DDoS attack</td><td class="a">AWS Shield</td></tr>
+      <tr><td>Get AWS compliance reports</td><td class="a">AWS Artifact</td></tr>
+      <tr><td>Manage encryption keys</td><td class="a">AWS KMS</td></tr>
+      <tr><td>Dedicated private line from the office to AWS</td><td class="a">AWS Direct Connect</td></tr>
+      <tr><td>Scope of a subnet</td><td class="a">Availability Zone resource</td></tr>
+      <tr><td>Scope of IAM and Route 53</td><td class="a">Global</td></tr>
+    </table>
+  </section>
+</main>
+
+<script>
+  const btn = document.getElementById("toggle");
+  btn.addEventListener("click", () => {
+    const on = document.body.classList.toggle("hide-answers");
+    btn.setAttribute("aria-pressed", on);
+    btn.textContent = on ? "Show answers" : "Hide answers";
+    document.querySelectorAll(".a.shown").forEach((el) => el.classList.remove("shown"));
+  });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest(".a");
+    if (a && document.body.classList.contains("hide-answers")) a.classList.toggle("shown");
+  });
+</script>
+<script src="../../../app/offline.js" data-root="../../../"></script>
+</body>
+</html>
