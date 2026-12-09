@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Net Tech Reviewer · Pre-Finals</title>
+  <link rel="stylesheet" href="../../../app/style.css">
+  <link rel="stylesheet" href="../../../app/notes.css">
+  <link rel="manifest" href="../../../manifest.webmanifest">
+  <meta name="theme-color" content="#2f5bd3">
+  <link rel="icon" href="../../../app/icon-192.png">
+  <link rel="apple-touch-icon" href="../../../app/icon-192.png">
+</head>
+<body>
+<main class="notes">
+  <p class="crumbs">Pre-Finals · Network Technology 2 · Handouts 06–07</p>
+  <header>
+    <h1>Net Tech Reviewer</h1>
+    <div class="toolbar">
+      <button id="toggle" aria-pressed="false">Hide answers</button>
+      <a href="../../../index.html">← Back to quiz</a>
+    </div>
+  </header>
+  <p class="muted">Module 06 Compute (EC2, containers, Lambda, Elastic Beanstalk) and Module 07 Storage (EBS, S3, EFS, S3 Glacier). Turn on <b>Hide answers</b> to test yourself: answers blur, and you click one to reveal it.</p>
+
+  <nav class="toc">
+    <a href="#models">06·1 Compute models</a>
+    <a href="#ec2">06·2 Amazon EC2</a>
+    <a href="#launch">06·3 Launching EC2</a>
+    <a href="#lifecycle">06·4 Lifecycle, IPs, monitoring</a>
+    <a href="#cost">06·5 Cost optimization</a>
+    <a href="#containers">06·6 Containers</a>
+    <a href="#lambda">06·7 Lambda</a>
+    <a href="#beanstalk">06·8 Elastic Beanstalk</a>
+    <a href="#ebs">07·1 EBS</a>
+    <a href="#s3">07·2 S3</a>
+    <a href="#efs">07·3 EFS</a>
+    <a href="#glacier">07·4 S3 Glacier</a>
+    <a href="#compare">Storage compared</a>
+    <a href="#confused">Commonly confused</a>
+    <a href="#counts">Counts &amp; lists</a>
+    <a href="#scenarios">Scenario → answer</a>
+  </nav>
+
+  <!-- ===================== MODULE 06 ===================== -->
+
+  <!-- 06-1 COMPUTE MODELS -->
+  <section id="models">
+    <h2>06·1 · Compute services overview</h2>
+    <p class="lead">AWS compute gives you flexible computing resources without buying physical servers. The services differ in <b>how apps are deployed</b> and <b>who is responsible</b> for what (AWS or the customer). LO6: demonstrate the appropriate use of compute services.</p>
+
+    <h3>The 4 compute models</h3>
+    <table>
+      <tr><th>Model · service</th><th>What it is · slide label</th></tr>
+      <tr><td>1. Virtual machines<br><small class="muted">Amazon EC2</small></td><td class="a">Resizable VMs called <b>instances</b>. <b>IaaS</b>: AWS provides the physical infrastructure, and the customer configures and manages the virtual environment. Use it when you need control of the <b>OS, software, networking, server config</b>. Label: <b>"Most control."</b></td></tr>
+      <tr><td>2. Containers<br><small class="muted">Amazon ECS / EKS</small></td><td class="a">Package an app <b>with the components it needs</b>; portable and lightweight. <b>ECS</b> = orchestration, <b>EKS</b> = managed Kubernetes, <b>Fargate</b> = serverless compute for containers, <b>ECR</b> = stores container images. Label: <b>"Portable packaging."</b></td></tr>
+      <tr><td>3. Serverless<br><small class="muted">AWS Lambda</small></td><td class="a">Run code <b>without provisioning or managing servers</b>; AWS supplies the resources. Runs on <b>events or a schedule</b>. Good when you don't need a continuously running server. Label: <b>"Event-driven execution."</b></td></tr>
+      <tr><td>4. Managed platform<br><small class="muted">AWS Elastic Beanstalk</small></td><td class="a">You provide <b>application code</b>; Beanstalk handles <b>provisioning, capacity scaling, load balancing, health monitoring</b>. Label: <b>"Code-focused deployment."</b></td></tr>
+    </table>
+
+    <h3>Control vs AWS management (slides)</h3>
+    <table>
+      <tr><th>Service</th><th>What the customer still manages</th></tr>
+      <tr><td>EC2 <span class="tag">more control</span></td><td class="a">Guest OS and server</td></tr>
+      <tr><td>ECS / EKS</td><td class="a">Container orchestration</td></tr>
+      <tr><td>Elastic Beanstalk</td><td class="a">Managed app environment</td></tr>
+      <tr><td>Lambda <span class="tag">more AWS mgmt</span></td><td class="a">Function code only</td></tr>
+    </table>
+    <div class="tip"><b>Memory hook "E-C-B-L":</b> EC2 → Containers → Beanstalk → Lambda goes from the most control you keep to the most AWS does for you.</div>
+
+    <h3>4 questions that guide service selection</h3>
+    <table>
+      <tr><th>Category</th><th>Question</th></tr>
+      <tr><td>Control</td><td class="a">Does the app need <b>direct control of the OS, networking, or server software</b>? → EC2</td></tr>
+      <tr><td>Runtime</td><td class="a">Does work run <b>continuously</b>, or only when an <b>event or request</b> occurs? → Lambda if event-only</td></tr>
+      <tr><td>Packaging</td><td class="a">Does the team <b>already package the app as containers</b>? → ECS / EKS</td></tr>
+      <tr><td>Operations</td><td class="a">How much <b>provisioning, scaling, and monitoring</b> should AWS handle? → Beanstalk / Lambda</td></tr>
+    </table>
+    <p>Overall, service choice depends on: <span class="a"><b>application design, usage patterns, and the level of infrastructure control required</b></span>.</p>
+  </section>
+
+  <!-- 06-2 EC2 -->
+  <section id="ec2">
+    <h2>06·2 · Amazon EC2, AMIs and instance types</h2>
+    <p class="lead">EC2 = virtual servers (instances) in the AWS Cloud, launched in different <b>Availability Zones</b>.</p>
+    <table>
+      <tr><th>Term</th><th>Definition</th></tr>
+      <tr><td>EC2 instance</td><td class="a">A virtual server. The customer controls the <b>guest OS</b> and installs and configures applications. Common workloads: <b>web server, application server, database server, file server</b>.</td></tr>
+      <tr><td>Amazon Machine Image (AMI)</td><td class="a">A <b>template used to launch an EC2 instance</b>: contains the OS and other software configuration. Sources: <b>AWS, third-party (other sources), or customer-created</b>. Choosing it is one of the <b>first</b> launch decisions because it sets the <b>initial software environment</b>.</td></tr>
+      <tr><td>Instance type</td><td class="a">The <b>combination of processor, memory, storage, and networking capacity</b> available to an instance. Pick one that matches the workload's resource needs.</td></tr>
+    </table>
+
+    <h3>Instance families</h3>
+    <table>
+      <tr><th>Family</th><th>Pattern · fits · example types (slides)</th></tr>
+      <tr><td>General purpose</td><td class="a"><b>Balanced</b> compute, memory, networking · mixed needs · use case <b>"Broad"</b> · <b>a1, m4, m5, t2, t3</b></td></tr>
+      <tr><td>Compute optimized</td><td class="a"><b>High processing</b> performance · CPU-intensive work · use case "High performance" · <b>c4, c5</b></td></tr>
+      <tr><td>Memory optimized</td><td class="a">Large amounts of data <b>in memory</b> · use case <b>in-memory databases</b> · <b>r4, r5, x1, z1</b></td></tr>
+      <tr><td>Accelerated computing <small class="muted">(slides only)</small></td><td class="a">Use case <b>machine learning</b> · <b>f1, g3, g4, p2, p3</b></td></tr>
+      <tr><td>Storage optimized</td><td class="a">High performance accessing <b>locally stored</b> data (fast local storage) · use case <b>distributed file systems</b> · <b>d2, h1, i3</b></td></tr>
+    </table>
+    <div class="tip"><b>Letter hooks:</b> <b>c</b> = compute · <b>r</b> = RAM (memory) · <b>g/p</b> = GPU-style accelerated (ML) · <b>d/h/i</b> = disk-heavy storage · <b>t/m</b> = general "mix".</div>
+    <div class="warn">The <b>handout</b> lists only <b>4</b> families (general, compute, memory, storage). <b>Accelerated computing</b> is added in the <b>slides'</b> use-case table, making 5.</div>
+  </section>
+
+  <!-- 06-3 LAUNCH -->
+  <section id="launch">
+    <h2>06·3 · Launching an EC2 instance (9 decisions)</h2>
+    <p class="lead">These settings set the instance's environment, connectivity, permissions, storage, and security. Know the <b>order</b> and what each one does.</p>
+    <table>
+      <tr><th>#</th><th>Decision → what it sets</th></tr>
+      <tr><td>1 · Select an AMI</td><td class="a">OS and initial software configuration</td></tr>
+      <tr><td>2 · Select an instance type</td><td class="a">Compute, memory, storage, networking capacity</td></tr>
+      <tr><td>3 · Configure network settings</td><td class="a"><b>VPC, subnet</b>, other network settings (and whether to auto-assign a public IP, i.e. whether it needs internet accessibility)</td></tr>
+      <tr><td>4 · Assign an IAM role</td><td class="a"><b>Permissions</b> for the instance to access AWS services</td></tr>
+      <tr><td>5 · Provide user data</td><td class="a"><b>Commands or scripts</b> that can run <b>at launch</b></td></tr>
+      <tr><td>6 · Configure storage</td><td class="a">The <b>storage volumes</b> the instance needs</td></tr>
+      <tr><td>7 · Add tags</td><td class="a"><b>Metadata</b> to identify, organize, and manage the instance</td></tr>
+      <tr><td>8 · Configure a security group</td><td class="a">Permitted <b>inbound and outbound</b> network traffic</td></tr>
+      <tr><td>9 · Select a key pair</td><td class="a"><b>Credentials</b> to securely connect to supported instances</td></tr>
+    </table>
+    <div class="vs">
+      <div><h4>"Foundation" (slides, 1–4)</h4><p class="a">AMI · instance type · network · IAM role → the instance's software, capacity, network placement, permissions</p></div>
+      <div><h4>"Operation" (slides, 5–9)</h4><p class="a">User data · storage · tags · security group · key pair</p></div>
+    </div>
+    <div class="tip"><b>Order hook:</b> "<b>A</b>ll <b>I</b>nstances <b>N</b>eed <b>I</b>AM; <b>U</b>sers <b>S</b>tore <b>T</b>ags, <b>S</b>ecured by <b>K</b>eys": AMI, Instance type, Network, IAM, User data, Storage, Tags, Security group, Key pair.</div>
+    <h3>Network settings slide</h3>
+    <p class="a">Where should the instance be deployed? Identify the <b>VPC</b> and optionally the <b>subnet</b> (public or private, in an AZ of the Region). Should a <b>public IP</b> be auto-assigned? That depends on whether it needs <b>internet accessibility</b>.</p>
+  </section>
+
+  <!-- 06-4 LIFECYCLE -->
+  <section id="lifecycle">
+    <h2>06·4 · Lifecycle, Elastic IP, metadata, monitoring</h2>
+    <h3>Instance lifecycle states</h3>
+    <table>
+      <tr><th>State</th><th>Meaning</th></tr>
+      <tr><td>Pending</td><td class="a">Right after launch, while <b>AWS prepares</b> the instance</td></tr>
+      <tr><td>Running</td><td class="a"><b>Available for use</b></td></tr>
+      <tr><td>Stopped</td><td class="a">Capacity is <b>temporarily</b> not needed. <b>Can be started again</b> later.</td></tr>
+      <tr><td>Terminated</td><td class="a">No longer needed. <b>Permanently deleted.</b></td></tr>
+    </table>
+    <p>Why it matters: <span class="a">the state affects <b>resource availability and charges</b>.</span></p>
+
+    <h3>Elastic IP vs instance metadata</h3>
+    <div class="vs">
+      <div><h4>Elastic IP address</h4><p class="a"><b>Static public IPv4</b> address for supported resources (incl. EC2). Stays <b>allocated to your account until released</b> (unlike an auto-assigned public IP). Can be <b>reassociated</b> to keep a consistent public address when the instance changes. Public IPv4 addresses, including EIPs, are <b>charged</b> per current AWS pricing.</p></div>
+      <div><h4>Instance metadata</h4><p class="a">Information about a <b>running instance</b> (instance, network interfaces, other attributes) that apps or scripts <b>on the instance</b> can read, so it doesn't have to be stored manually ("context without manual storage").</p></div>
+    </div>
+
+    <h3>Monitoring with Amazon CloudWatch</h3>
+    <p class="a">EC2 integrates with <b>Amazon CloudWatch</b> to collect performance and utilization metrics. Flow: <b>Collect</b> (metrics) → <b>Observe</b> (workload behavior changes) → <b>Evaluate</b> (performance and capacity) → <b>Improve</b> (scaling and cost decisions).</p>
+  </section>
+
+  <!-- 06-5 COST -->
+  <section id="cost">
+    <h2>06·5 · EC2 cost optimization</h2>
+    <p class="lead">Match resources and purchasing options to the real workload. There are <b>4 areas</b>, plus a continuous <b>measure, monitor, improve</b> loop.</p>
+    <table>
+      <tr><th>Area</th><th>Key idea</th></tr>
+      <tr><td>1 · Right-size</td><td class="a">Choose an instance <b>type and size that match performance needs</b>. Too large → <b>unnecessary cost</b> (excess capacity). Too small → <b>hurts performance</b> (capacity risk). Keep monitoring and resize as needs change.</td></tr>
+      <tr><td>2 · Increase elasticity</td><td class="a">Capacity <b>adjusts with demand</b>: add when demand rises, reduce when it falls, instead of sizing for peak all the time. <b>Stop</b> instances that don't need to run continuously. <b>Amazon EC2 Auto Scaling</b> adjusts the <b>number</b> of instances by defined conditions.</td></tr>
+      <tr><td>3 · Choose the right pricing option</td><td class="a">Fit the <b>commitment to the usage</b> (see below).</td></tr>
+      <tr><td>4 · Optimize storage</td><td class="a"><b>Match</b> capacity and performance → <b>Review</b> unused storage and unnecessary snapshots → <b>Adjust</b> volumes → <b>Reassess</b> with metrics.</td></tr>
+      <tr><td>Measure, monitor, improve</td><td class="a">An <b>ongoing</b> process. CloudWatch metrics show chances to resize, adjust capacity, or rethink pricing and storage.</td></tr>
+    </table>
+
+    <h3>EC2 pricing options</h3>
+    <table>
+      <tr><th>Option</th><th>Commitment · workload fit</th></tr>
+      <tr><td>On-Demand Instances</td><td class="a"><b>No long-term commitment</b> · <b>changing or unpredictable</b> needs</td></tr>
+      <tr><td>Savings Plans</td><td class="a">Reduced prices for committing to a <b>consistent amount of compute usage</b> for <b>1 or 3 years</b> · consistent usage</td></tr>
+      <tr><td>Reserved Instances</td><td class="a"><b>Billing discount</b> for eligible EC2 instance usage with a <b>1- or 3-year</b> commitment · <b>predictable</b> usage</td></tr>
+      <tr><td>Spot Instances</td><td class="a"><b>Spare EC2 capacity</b> at discounted prices; <b>AWS can interrupt</b> them · <b>interruption-tolerant</b> work</td></tr>
+      <tr><td>Dedicated Hosts</td><td class="a"><b>Physical server dedicated to one customer</b> · <b>compliance or software licensing</b> requirements</td></tr>
+    </table>
+    <p>Choose by: <span class="a"><b>workload duration, predictability, flexibility, tolerance for interruption</b>.</span></p>
+    <div class="vs">
+      <div><h4>On-Demand</h4><p class="a">No commitment, pay as you go. Unpredictable or new workloads.</p></div>
+      <div><h4>Reserved / Savings Plans</h4><p class="a">1- or 3-year commitment for a discount. Predictable or consistent workloads.</p></div>
+      <div><h4>Spot</h4><p class="a">Spare capacity at discounted prices, but can be interrupted. Only for flexible, fault-tolerant jobs.</p></div>
+      <div><h4>Dedicated Hosts</h4><p class="a">A whole physical server for you. Licensing or compliance.</p></div>
+    </div>
+  </section>
+
+  <!-- 06-6 CONTAINERS -->
+  <section id="containers">
+    <h2>06·6 · Container services</h2>
+    <p class="lead">A container packages an app with its <b>libraries, dependencies, and configuration</b>, so it runs <b>consistently across environments</b> and is easier to deploy and scale.</p>
+    <div class="vs">
+      <div><h4>Virtual machines</h4><p class="a">Separate <b>guest OS</b> each · server-level control · <b>heavier</b> runtime</p></div>
+      <div><h4>Containers</h4><p class="a"><b>Share the host OS</b> · package code + dependencies · <b>lightweight, faster startup</b></p></div>
+    </div>
+    <p class="muted">Both isolate workloads; they package the operating environment differently.</p>
+
+    <table>
+      <tr><th>Term / service</th><th>Definition</th></tr>
+      <tr><td>Docker</td><td class="a">Software platform to <b>build, package, and run</b> containerized apps. A container is created from a <b>container image</b> (app code + required components). Many containers can run on one host while staying <b>isolated</b>, which suits apps made of <b>independent components</b> deployed or scaled separately. Flow: Application → Container image → Containers.</td></tr>
+      <tr><td>Amazon ECS</td><td class="a">Managed <b>container orchestration</b> for deploying, managing, scaling containers. Decides <b>where containers run</b> and keeps the <b>desired number running</b>.</td></tr>
+      <tr><td>ECS on Amazon EC2</td><td class="a">Containers run on EC2 instances (customer-managed capacity) → <b>more control</b> over compute.</td></tr>
+      <tr><td>ECS on AWS Fargate</td><td class="a">No servers to provision or manage. You <b>specify the resources containers need</b>; AWS manages the infrastructure → <b>less server management</b>.</td></tr>
+      <tr><td>Kubernetes</td><td class="a"><b>Open-source</b> system to deploy, scale, and manage containerized apps; groups containers and coordinates them across resources.</td></tr>
+      <tr><td>Amazon EKS</td><td class="a"><b>Managed Kubernetes</b> on AWS. AWS manages the <b>Kubernetes control plane</b>. Runs workloads on <b>EC2 or Fargate</b>.</td></tr>
+      <tr><td>Amazon ECR</td><td class="a">Managed <b>container image registry</b>: store, manage, retrieve images. ECS or EKS pull images from it.</td></tr>
+      <tr><td>AWS Fargate</td><td class="a"><b>Serverless compute for containers</b>, usable by both ECS and EKS.</td></tr>
+    </table>
+    <p><b>ECR deployment flow:</b> <span class="a">1 Build (package image) → 2 Store (push to ECR) → 3 Retrieve (ECS/EKS pulls it) → 4 Run (deploy containers)</span></p>
+    <div class="tip"><b>Summary line:</b> ECS and EKS <b>orchestrate</b>; ECR <b>stores images</b>; Fargate <b>runs them serverlessly</b>.</div>
+  </section>
+
+  <!-- 06-7 LAMBDA -->
+  <section id="lambda">
+    <h2>06·7 · AWS Lambda</h2>
+    <p class="lead">Serverless compute: you give the <b>code</b> and say <b>when it runs</b>; AWS manages the compute. A function runs <b>when invoked</b> and scales with the number of requests.</p>
+    <table>
+      <tr><th>Term</th><th>Definition</th></tr>
+      <tr><td>Lambda function</td><td class="a">Code that performs a task + <b>configuration</b>: <b>runtime, memory, timeout, permissions</b>, and so on. AWS offers runtimes for several common languages.</td></tr>
+      <tr><td>Invocation</td><td class="a">An <b>event, a request, or a schedule</b></td></tr>
+      <tr><td>Event-driven computing</td><td class="a">An <b>event causes a function to run</b>. Events come from AWS services or applications.</td></tr>
+    </table>
+    <h3>Example triggers (4)</h3>
+    <p class="a">• Object <b>uploaded to an S3 bucket</b> · • Data added or changed in a <b>DynamoDB table</b> · • A request through an <b>application</b> · • A <b>scheduled</b> event</p>
+    <h3>How Lambda works (5 steps)</h3>
+    <p class="a"><b>Event</b> (invokes the function) → <b>Allocate</b> (Lambda provides resources) → <b>Execute</b> (code runs) → <b>Manage</b> (AWS handles the environment) → <b>Scale</b> (with incoming volume)</p>
+    <h3>Benefits (5)</h3>
+    <table>
+      <tr><th>Benefit</th><th>Meaning</th></tr>
+      <tr><td>No server management</td><td class="a">AWS manages the infrastructure</td></tr>
+      <tr><td>Automatic scaling</td><td class="a">Scales with incoming requests or events</td></tr>
+      <tr><td>Pay for use</td><td class="a">Charged by <b>requests</b> and <b>compute consumed while executing</b></td></tr>
+      <tr><td>AWS service integration</td><td class="a">Responds to events from other AWS services</td></tr>
+      <tr><td>Flexible resource configuration</td><td class="a">Memory and execution settings set per function</td></tr>
+    </table>
+    <h3>Use cases</h3>
+    <div class="vs">
+      <div><h4>Application</h4><p class="a">An image is <b>uploaded to S3</b> → the event invokes a function that <b>creates a thumbnail</b>.</p></div>
+      <div><h4>Operational</h4><p class="a">A function runs <b>on a schedule</b> to <b>start or stop EC2 instances</b>.</p></div>
+    </div>
+  </section>
+
+  <!-- 06-8 BEANSTALK -->
+  <section id="beanstalk">
+    <h2>06·8 · AWS Elastic Beanstalk</h2>
+    <p class="lead">Deploys and manages <b>web applications</b>. You upload code; Beanstalk does <b>provisioning, load balancing, scaling, health monitoring</b>, and the underlying resources <b>stay accessible</b>.</p>
+    <table>
+      <tr><th>Term</th><th>Definition</th></tr>
+      <tr><td>Environment</td><td class="a">Created on deploy. Holds the AWS resources the app needs: <b>EC2 instances, load balancing, scaling resources</b>. Beanstalk monitors its <b>health</b>; you can change its configuration.</td></tr>
+      <tr><td>Supported platforms (8)</td><td class="a"><b>Docker, Go, Java, .NET, Node.js, PHP, Python, Ruby</b></td></tr>
+    </table>
+    <h3>Deployment steps (6)</h3>
+    <p class="a">1 Create application → 2 Select platform → 3 Upload code → 4 Configure environment → 5 <b>Beanstalk provisions</b> resources → 6 <b>Beanstalk monitors and scales</b>. Updated versions deploy <b>without manually rebuilding</b> the environment.</p>
+    <h3>Benefits (5)</h3>
+    <table>
+      <tr><th>Benefit</th><th>Meaning</th></tr>
+      <tr><td>Simplified deployment</td><td class="a">Deploy without manually configuring each supporting resource</td></tr>
+      <tr><td>Infrastructure management</td><td class="a">Handles many provisioning and configuration tasks</td></tr>
+      <tr><td>Scalability</td><td class="a">Capacity adjusts with the workload</td></tr>
+      <tr><td>Health monitoring</td><td class="a">Monitors environment health</td></tr>
+      <tr><td>Developer control</td><td class="a">Underlying AWS resources <b>remain accessible and configurable</b></td></tr>
+    </table>
+    <div class="tip"><b>Platforms hook "DG JNNPPR":</b> Docker, Go, Java, .NET, Node.js, PHP, Python, Ruby (alphabetical, apart from Docker first).</div>
+  </section>
+
+  <!-- ===================== MODULE 07 ===================== -->
+
+  <!-- 07-1 EBS -->
+  <section id="ebs">
+    <h2>07·1 · Amazon Elastic Block Store (EBS)</h2>
+    <p class="lead">Storage choice depends on <b>data type, access frequency, performance, availability, cost</b>. LO7: differentiate storage services by features and use cases.</p>
+    <table>
+      <tr><th>Term</th><th>Definition</th></tr>
+      <tr><td>Amazon EBS</td><td class="a"><b>Block-level</b> storage for EC2. Data lives in <b>volumes</b> attached to instances, used <b>like drives in a physical computer</b>. <b>Persistent</b>: data stays available independently of the instance's running state. Used for OSs and boot volumes, applications, and databases needing consistent performance.</td></tr>
+      <tr><td>EBS volume</td><td class="a">Created in a <b>specific Availability Zone</b> and attached to compatible instances <b>in the same AZ</b>. After attaching, it can be <b>formatted with a file system</b>.</td></tr>
+      <tr><td>Root volume</td><td class="a">Stores the <b>OS and files needed to run</b> the instance</td></tr>
+      <tr><td>Additional volume</td><td class="a"><b>Separate storage for app data</b>, e.g. database files</td></tr>
+      <tr><td>Detach / reattach</td><td class="a">Move to another compatible instance <b>in the same AZ</b> to <b>retain and reuse</b> data without recreating storage</td></tr>
+      <tr><td>EBS snapshot</td><td class="a"><b>Point-in-time backup</b> of a volume. <b>Incremental</b>: after the first one, it stores only <b>changed blocks</b>, which saves storage. Stored in <b>S3 infrastructure managed by AWS</b>. Can create volumes in <b>another AZ in the same Region</b>. For <b>another Region</b>, <b>copy the snapshot</b> first.</td></tr>
+    </table>
+    <p><b>Attachment lifecycle:</b> <span class="a">Create (capacity and type) → Attach → Format → Use → Detach</span></p>
+
+    <h3>Volume categories: SSD vs HDD</h3>
+    <div class="vs">
+      <div><h4>SSD volumes</h4><p class="a"><b>Frequent read/write, low latency</b> · boot volumes, transactional databases, responsive apps</p></div>
+      <div><h4>HDD volumes</h4><p class="a"><b>Throughput-intensive</b>, large <b>sequential</b> data · log processing, large-scale data processing</p></div>
+    </div>
+    <p>Choose by: <span class="a"><b>IOPS</b> (input/output operations per second), <b>throughput</b>, and <b>latency</b>.</span></p>
+
+    <h3>EBS benefits (5)</h3>
+    <table>
+      <tr><th>Benefit</th><th>Meaning</th></tr>
+      <tr><td>Persistent storage</td><td class="a">Data survives instance stop or volume detach (<b>subject to deletion settings</b>)</td></tr>
+      <tr><td>Flexible capacity</td><td class="a">Capacity and supported performance settings can be modified</td></tr>
+      <tr><td>Performance options</td><td class="a">SSD and HDD types</td></tr>
+      <tr><td>Data protection</td><td class="a"><b>Snapshots</b> for backup and restore</td></tr>
+      <tr><td>Encryption</td><td class="a">Of <b>volumes and snapshots</b></td></tr>
+    </table>
+    <div class="tip"><b>SSD = "Speedy Small Datapoints"</b> (many small, fast I/Os). <b>HDD = "Huge Data, Directional"</b> (big sequential streams).</div>
+  </section>
+
+  <!-- 07-2 S3 -->
+  <section id="s3">
+    <h2>07·2 · Amazon Simple Storage Service (S3)</h2>
+    <p class="lead"><b>Object storage</b>: data is stored as <b>objects</b> in containers called <b>buckets</b>, not as volumes. Uses: <b>backup, content storage, static website hosting, data analytics</b>. Stores documents, images, videos, backups, and website assets.</p>
+    <table>
+      <tr><th>Component</th><th>Definition</th></tr>
+      <tr><td>Bucket</td><td class="a">Container that organizes and stores objects. A general purpose bucket has a <b>globally unique name within an AWS partition</b> and is created in <b>one specific Region</b>.</td></tr>
+      <tr><td>Object</td><td class="a">A file/data stored in a bucket <b>plus its metadata</b></td></tr>
+      <tr><td>Object key</td><td class="a"><b>Unique identifier</b> that locates an object within a bucket (e.g. <code>hero.jpg</code> in bucket <code>website-assets</code>)</td></tr>
+      <tr><td>Metadata</td><td class="a">Info about the object, e.g. <b>content type</b></td></tr>
+    </table>
+    <p class="muted">To access an object you need its key and the appropriate permissions.</p>
+
+    <h3>S3 storage classes (7)</h3>
+    <p class="lead">They differ in <b>cost, availability, retrieval options, and minimum storage duration</b>. Choose by access frequency, retrieval speed, and cost.</p>
+    <table>
+      <tr><th>Class</th><th>Designed for</th></tr>
+      <tr><td>S3 Standard</td><td class="a"><b>Frequently accessed</b>, high availability, <b>low latency</b></td></tr>
+      <tr><td>S3 Intelligent-Tiering</td><td class="a"><b>Changing or unknown access</b>; <b>automatically moves</b> objects between access tiers to optimize cost</td></tr>
+      <tr><td>S3 Standard-IA</td><td class="a"><b>Less frequent</b> access but <b>rapid retrieval</b> when needed</td></tr>
+      <tr><td>S3 One Zone-IA</td><td class="a"><b>Single AZ</b>; infrequent data that is <b>recreatable</b> or protected by another copy</td></tr>
+      <tr><td>S3 Glacier Instant Retrieval</td><td class="a">Rarely accessed archive, retrieval in <b>milliseconds</b></td></tr>
+      <tr><td>S3 Glacier Flexible Retrieval</td><td class="a">Archive, retrieval in <b>minutes to hours</b></td></tr>
+      <tr><td>S3 Glacier Deep Archive</td><td class="a"><b>Long-term</b>, very rarely accessed, retrieval in <b>hours</b>, low-cost storage</td></tr>
+    </table>
+
+    <h3>S3 Versioning</h3>
+    <p class="a">Keeps <b>multiple versions of an object</b> in the same bucket. Uploading the same key creates a <b>new version</b> (v1 → v2 → v3 = latest) instead of replacing it. Protects against <b>accidental overwrite and deletion</b>. Enabled at the <b>bucket level</b>. Once enabled it can be <b>suspended but never returned to unversioned</b>.</p>
+
+    <h3>S3 Lifecycle rules (4 actions)</h3>
+    <table>
+      <tr><th>Action</th><th>Does what</th></tr>
+      <tr><td>Transitioning objects</td><td class="a">Move to <b>lower-cost</b> storage classes as access needs drop</td></tr>
+      <tr><td>Expiring objects</td><td class="a"><b>Auto-delete</b> after a set period</td></tr>
+      <tr><td>Managing previous versions</td><td class="a">Transition or expire <b>noncurrent versions</b> (versioning on)</td></tr>
+      <tr><td>Removing incomplete uploads</td><td class="a"><b>Abort incomplete multipart uploads</b> after N days</td></tr>
+    </table>
+    <p class="muted">Example: older backups → archival class → deleted after the retention period. Slide flow: current data (S3 Standard) → older data (lower-cost class) → retention complete (optionally expire).</p>
+
+    <h3>S3 security (5) + least privilege</h3>
+    <table>
+      <tr><th>Mechanism</th><th>What it does</th></tr>
+      <tr><td>IAM policies</td><td class="a">Allow/deny <b>users and roles</b> access to S3 resources</td></tr>
+      <tr><td>Bucket policies</td><td class="a"><b>Resource-based</b> policies on buckets and their objects</td></tr>
+      <tr><td>S3 Block Public Access</td><td class="a">Prevents <b>unintended public access</b></td></tr>
+      <tr><td>Encryption</td><td class="a"><b>Server-side</b>; new uploads are <b>encrypted by default</b></td></tr>
+      <tr><td>Access logging</td><td class="a">Records bucket <b>requests</b> once server access logging is configured</td></tr>
+      <tr><td>Principle of least privilege</td><td class="a">Grant <b>only</b> the permissions needed for authorized tasks</td></tr>
+    </table>
+
+    <h3>S3 benefits (5)</h3>
+    <table>
+      <tr><th>Benefit</th><th>Meaning</th></tr>
+      <tr><td>Scalability</td><td class="a">Store large amounts <b>without provisioning capacity in advance</b></td></tr>
+      <tr><td>Durability</td><td class="a"><b>99.999999999% (11 nines)</b> across storage classes</td></tr>
+      <tr><td>Storage flexibility</td><td class="a">Classes for different access and retention needs</td></tr>
+      <tr><td>Data protection</td><td class="a">Versioning, encryption, access controls</td></tr>
+      <tr><td>Automated management</td><td class="a">Lifecycle rules manage retention and cost</td></tr>
+    </table>
+  </section>
+
+  <!-- 07-3 EFS -->
+  <section id="efs">
+    <h2>07·3 · Amazon Elastic File System (EFS)</h2>
+    <p class="lead">Managed <b>shared file storage</b>. Unlike block storage (one resource per volume), an EFS file system can be accessed by <b>many resources at once</b>. Uses the <b>NFS</b> protocol and is built for <b>Linux</b>. Uses: <b>web apps, content management systems, data processing</b>.</p>
+    <table>
+      <tr><th>Term</th><th>Definition</th></tr>
+      <tr><td>EFS file system</td><td class="a">Organizes data into <b>files and directories</b>; standard operations (<b>create, read, modify, delete</b>). <b>Mounted on multiple EC2 instances simultaneously</b>, so no separate copies are needed. <b>Grows and shrinks automatically.</b></td></tr>
+    </table>
+
+    <h3>EFS storage classes (3)</h3>
+    <table>
+      <tr><th>Class</th><th>Designed for</th></tr>
+      <tr><td>EFS Standard</td><td class="a">Frequently accessed, <b>low latency</b></td></tr>
+      <tr><td>EFS Infrequent Access (IA)</td><td class="a">Less frequent; tolerates <b>higher latency</b></td></tr>
+      <tr><td>EFS Archive</td><td class="a"><b>Rarely</b> accessed; lower cost, higher latency</td></tr>
+    </table>
+    <p class="muted">EFS <b>lifecycle management policies</b> move files between classes based on access patterns.</p>
+
+    <h3>Performance and throughput</h3>
+    <table>
+      <tr><th>Option</th><th>Meaning</th></tr>
+      <tr><td>General Purpose mode <span class="tag">performance</span></td><td class="a">For <b>low-latency</b> file operations</td></tr>
+      <tr><td>Elastic Throughput</td><td class="a"><b>Adjusts automatically</b> with workload activity</td></tr>
+      <tr><td>Provisioned Throughput</td><td class="a">User <b>specifies</b> the throughput level</td></tr>
+      <tr><td>Bursting Throughput</td><td class="a">Based on <b>amount of data stored + burst credits</b></td></tr>
+    </table>
+
+    <h3>Availability: Regional vs One Zone</h3>
+    <div class="vs">
+      <div><h4>Regional file system</h4><p class="a">Data stored <b>redundantly across multiple AZs</b> in a Region → high availability and durability</p></div>
+      <div><h4>One Zone file system</h4><p class="a">Data in <b>a single AZ</b> → for workloads not needing multi-AZ resilience</p></div>
+    </div>
+    <p class="muted">Both scale automatically.</p>
+
+    <h3>EFS security (5)</h3>
+    <table>
+      <tr><th>Mechanism</th><th>What it does</th></tr>
+      <tr><td>IAM policies</td><td class="a">Permissions for <b>managing EFS resources</b> and authorizing supported <b>client access</b> operations</td></tr>
+      <tr><td>Security groups</td><td class="a">Control traffic between <b>mount targets</b> and connected resources</td></tr>
+      <tr><td>Encryption at rest</td><td class="a">Protects <b>stored</b> data</td></tr>
+      <tr><td>Encryption in transit</td><td class="a">Protects data <b>moving</b> between clients and EFS</td></tr>
+      <tr><td>EFS access points</td><td class="a">App-specific entry points enforcing a <b>root directory</b> and <b>POSIX user identity</b></td></tr>
+    </table>
+    <p><b>Benefits (5):</b> <span class="a">shared file access · automatic scaling · managed infrastructure (no file servers to maintain) · storage flexibility (classes + throughput) · data protection (encryption, access control, multi-AZ)</span></p>
+  </section>
+
+  <!-- 07-4 GLACIER -->
+  <section id="glacier">
+    <h2>07·4 · Amazon S3 Glacier</h2>
+    <p class="lead">A <b>set of low-cost archival storage classes within S3</b> for data accessed infrequently but <b>kept for long periods</b>. Uses: <b>long-term backups, historical records, compliance archives, disaster recovery data</b>.</p>
+
+    <h3>3 Glacier classes</h3>
+    <table>
+      <tr><th>Class</th><th>Access · restore?</th></tr>
+      <tr><td>Glacier Instant Retrieval</td><td class="a">Rarely accessed, needs immediate access → <b>milliseconds</b>. Accessed <b>directly, no restore</b>.</td></tr>
+      <tr><td>Glacier Flexible Retrieval</td><td class="a">No immediate access needed → <b>minutes to hours</b>. <b>Restore request</b> generally required.</td></tr>
+      <tr><td>Glacier Deep Archive</td><td class="a">Long-term, very rarely accessed, low-cost → <b>hours</b>. <b>Restore request</b> generally required.</td></tr>
+    </table>
+
+    <h3>Retrieval options and times</h3>
+    <table>
+      <tr><th>Class · option</th><th>Typical time</th></tr>
+      <tr><td>Flexible · Expedited</td><td class="a">About <b>1–5 minutes</b> (subject to capacity availability)</td></tr>
+      <tr><td>Flexible · Standard</td><td class="a"><b>3–5 hours</b></td></tr>
+      <tr><td>Flexible · Bulk</td><td class="a"><b>5–12 hours</b> (large amounts, lower cost)</td></tr>
+      <tr><td>Deep Archive · Standard</td><td class="a">Within <b>12 hours</b></td></tr>
+      <tr><td>Deep Archive · Bulk</td><td class="a">Within <b>48 hours</b></td></tr>
+    </table>
+    <div class="tip"><b>Number ladder:</b> Expedited <b>1–5 min</b> → Standard <b>3–5 h</b> → Bulk <b>5–12 h</b> → Deep Standard <b>12 h</b> → Deep Bulk <b>48 h</b>. Deep Archive has <b>no Expedited</b>.</div>
+
+    <h3>Data management</h3>
+    <p class="a">S3 Lifecycle rules <b>transition</b> objects into Glacier (e.g. backups in S3 Standard → Glacier Flexible Retrieval when no longer accessed regularly) and can <b>expire</b> them after retention. Glacier classes have <b>minimum storage durations</b>, so deleting or transitioning early may cause <b>early deletion charges</b>. Slide flow: Create backup → Archive → Retain → Expire.</p>
+
+    <h3>Security and durability (uses S3's mechanisms)</h3>
+    <p class="a"><b>Encryption</b> (server-side) · <b>Access control</b> (IAM + bucket policies) · <b>Durability</b> 11 nines · <b>Versioning</b> · <b>S3 Object Lock</b> (prevents versions from being deleted or overwritten for a retention period)</p>
+    <p><b>Benefits (5):</b> <span class="a">lower storage costs · flexible retrieval · long-term retention · automated archiving (with Lifecycle) · data protection</span></p>
+  </section>
+
+  <!-- COMPARE -->
+  <section id="compare">
+    <h2>Storage compared: EBS vs S3 vs EFS vs Glacier</h2>
+    <p class="lead">The slides' summary questions and the core difference between the services.</p>
+    <table>
+      <tr><th>Service</th><th>Model · ask yourself · key features</th></tr>
+      <tr><td>Amazon EBS</td><td class="a"><b>Block</b> · "Does <b>one EC2</b> workload need <b>drive-like</b> storage?" · persistent volumes in one AZ, SSD/HDD, snapshots</td></tr>
+      <tr><td>Amazon S3</td><td class="a"><b>Object</b> · "Does the app store and retrieve <b>complete objects</b>?" · buckets, keys, classes, versioning, lifecycle, 11 nines</td></tr>
+      <tr><td>Amazon EFS</td><td class="a"><b>File</b> · "Do <b>several Linux</b> resources need the <b>same files</b>?" · shared NFS, auto scaling, Regional / One Zone</td></tr>
+      <tr><td>Amazon S3 Glacier</td><td class="a"><b>Archive</b> (S3 classes) · "Must <b>rarely accessed</b> data stay for a <b>long period</b>?" · low cost, retrieval-time choices</td></tr>
+    </table>
+    <div class="vs">
+      <div><h4>EBS</h4><p class="a">Attached to instances <b>in the same AZ</b>; formatted like a drive; use for the OS or a database.</p></div>
+      <div><h4>EFS</h4><p class="a">Mounted by <b>many instances at once</b>; grows and shrinks; use for shared content.</p></div>
+      <div><h4>S3</h4><p class="a">Accessed by <b>key + permissions</b>; no capacity planning; use for backups, website assets, analytics.</p></div>
+      <div><h4>S3 Glacier</h4><p class="a">Archive; <b>restore</b> often needed (except Instant); use for compliance records and DR.</p></div>
+    </div>
+    <h3>Three sets of "storage classes": don't mix them up</h3>
+    <table>
+      <tr><th>Service</th><th>Classes</th></tr>
+      <tr><td>S3 (7)</td><td class="a">Standard · Intelligent-Tiering · Standard-IA · One Zone-IA · Glacier Instant · Glacier Flexible · Glacier Deep Archive</td></tr>
+      <tr><td>S3 Glacier (3)</td><td class="a">Instant Retrieval · Flexible Retrieval · Deep Archive (the last 3 of the S3 list)</td></tr>
+      <tr><td>EFS (3)</td><td class="a">EFS Standard · EFS Infrequent Access · EFS Archive</td></tr>
+    </table>
+  </section>
+
+  <!-- CONFUSED -->
+  <section id="confused">
+    <h2>Commonly confused</h2>
+    <p class="lead">Pairs the exam likes to swap.</p>
+    <div class="warn"><b>Stopped vs Terminated:</b> <span class="a">stopped = can <b>start again</b>; terminated = <b>permanently deleted</b>. Pending = AWS preparing; running = available.</span></div>
+    <div class="warn"><b>User data vs instance metadata vs tags:</b> <span class="a">user data = <b>scripts run at launch</b>; metadata = <b>info about the running instance</b> readable from inside it; tags = <b>labels to identify and organize</b>.</span></div>
+    <div class="warn"><b>Security group vs key pair vs IAM role:</b> <span class="a">security group = <b>inbound/outbound traffic</b>; key pair = <b>credentials to connect</b>; IAM role = <b>permissions to call AWS services</b>.</span></div>
+    <div class="warn"><b>Savings Plans vs Reserved Instances:</b> <span class="a">both are 1 or 3 years. Savings Plans = commit to a <b>consistent amount of compute usage</b>; RIs = <b>billing discount on eligible EC2 instance usage</b> for <b>predictable</b> workloads.</span></div>
+    <div class="warn"><b>Spot vs On-Demand:</b> <span class="a">both have no long commitment, but <b>Spot can be interrupted</b> (spare capacity, discounted); On-Demand is for unpredictable needs without interruption.</span></div>
+    <div class="warn"><b>Dedicated Hosts</b> <span class="a">is the only option about a <b>physical server</b>, so it's the answer for <b>licensing/compliance</b>.</span></div>
+    <div class="warn"><b>Right-sizing vs elasticity:</b> <span class="a">right-sizing = <b>correct type/size</b> of an instance; elasticity = <b>adjusting capacity/number</b> with demand (Auto Scaling, stopping idle instances).</span></div>
+    <div class="warn"><b>ECS vs EKS vs ECR vs Fargate:</b> <span class="a">ECS = AWS's <b>orchestration</b>; EKS = <b>managed Kubernetes</b> (AWS runs the control plane); ECR = <b>image registry</b>; Fargate = <b>serverless compute</b> for ECS/EKS.</span></div>
+    <div class="warn"><b>Docker vs Kubernetes:</b> <span class="a">Docker <b>builds, packages, runs</b> containers; Kubernetes is <b>open-source orchestration</b> (deploy, scale, manage).</span></div>
+    <div class="warn"><b>Lambda vs Elastic Beanstalk:</b> <span class="a">Lambda = <b>functions</b> run on events and billed per use; Beanstalk = whole <b>web apps</b> on a managed environment (EC2 + load balancing + scaling) whose resources you can still access.</span></div>
+    <div class="warn"><b>EBS AZ rule:</b> <span class="a">attach only <b>within the same AZ</b>; snapshot → new volume in <b>another AZ of the same Region</b>; another <b>Region</b> needs the snapshot <b>copied</b> first.</span></div>
+    <div class="warn"><b>SSD vs HDD:</b> <span class="a">SSD = <b>IOPS/low latency</b> (boot, transactional DB); HDD = <b>throughput/sequential</b> (logs, big data).</span></div>
+    <div class="warn"><b>Standard-IA vs One Zone-IA:</b> <span class="a">both infrequent + rapid retrieval, but One Zone-IA keeps data in <b>one AZ</b>, so only use it for <b>recreatable</b> data.</span></div>
+    <div class="warn"><b>Standard-IA vs Glacier Instant Retrieval:</b> <span class="a">Standard-IA = <b>less frequent</b> access; Glacier Instant = <b>rarely accessed archival</b> data still needing milliseconds.</span></div>
+    <div class="warn"><b>Versioning: suspend ≠ disable.</b> <span class="a">Once enabled, a bucket can be <b>suspended</b> but never goes back to <b>unversioned</b>.</span></div>
+    <div class="warn"><b>IAM policy vs bucket policy:</b> <span class="a">IAM = attached to <b>users and roles</b>; bucket policy = <b>resource-based</b>, on the bucket/objects.</span></div>
+    <div class="warn"><b>EFS Infrequent Access vs S3 Standard-IA:</b> <span class="a">different services. EFS IA is for <b>files</b> (higher latency OK); S3 Standard-IA is for <b>objects</b> (rapid retrieval).</span></div>
+    <div class="warn"><b>Expedited</b> <span class="a">is a <b>Glacier Flexible Retrieval</b> option (1–5 min), not an EFS throughput mode. EFS throughput = <b>Elastic, Provisioned, Bursting</b>.</span></div>
+    <div class="warn"><b>Regional vs One Zone (EFS)</b> <span class="a">Regional = <b>multi-AZ</b> redundancy; One Zone = <b>single AZ</b>.</span></div>
+  </section>
+
+  <!-- COUNTS -->
+  <section id="counts">
+    <h2>Counts / lists to memorize</h2>
+    <table>
+      <tr><th>How many…</th><th>Answer</th></tr>
+      <tr><td>Compute models</td><td class="a"><b>4</b>: VMs (EC2), containers (ECS/EKS), serverless (Lambda), managed platform (Beanstalk)</td></tr>
+      <tr><td>Service-selection questions</td><td class="a"><b>4</b>: Control, Runtime, Packaging, Operations</td></tr>
+      <tr><td>Instance families</td><td class="a"><b>4</b> in the handout (general, compute, memory, storage); <b>5</b> on slides (+ accelerated computing)</td></tr>
+      <tr><td>EC2 launch decisions</td><td class="a"><b>9</b>: AMI, instance type, network, IAM role, user data, storage, tags, security group, key pair</td></tr>
+      <tr><td>Instance lifecycle states</td><td class="a"><b>4</b>: pending, running, stopped, terminated</td></tr>
+      <tr><td>CloudWatch monitoring steps</td><td class="a"><b>4</b>: Collect, Observe, Evaluate, Improve</td></tr>
+      <tr><td>Cost optimization areas</td><td class="a"><b>4</b>: right-size, elasticity, pricing, storage (+ measure/monitor/improve)</td></tr>
+      <tr><td>EC2 pricing options</td><td class="a"><b>5</b>: On-Demand, Savings Plans, Reserved, Spot, Dedicated Hosts</td></tr>
+      <tr><td>ECS compute options</td><td class="a"><b>2</b>: Amazon EC2, AWS Fargate</td></tr>
+      <tr><td>ECR flow steps</td><td class="a"><b>4</b>: Build, Store, Retrieve, Run</td></tr>
+      <tr><td>Lambda example triggers</td><td class="a"><b>4</b>: S3 upload, DynamoDB change, app request, schedule</td></tr>
+      <tr><td>How Lambda works</td><td class="a"><b>5</b>: Event, Allocate, Execute, Manage, Scale</td></tr>
+      <tr><td>Lambda benefits</td><td class="a"><b>5</b>: no server mgmt, auto scaling, pay for use, AWS integration, flexible config</td></tr>
+      <tr><td>Beanstalk platforms</td><td class="a"><b>8</b>: Docker, Go, Java, .NET, Node.js, PHP, Python, Ruby</td></tr>
+      <tr><td>Beanstalk deployment steps</td><td class="a"><b>6</b>: create app, select platform, upload code, configure env, provision, monitor and scale</td></tr>
+      <tr><td>Beanstalk benefits</td><td class="a"><b>5</b>: simplified deployment, infrastructure mgmt, scalability, health monitoring, developer control</td></tr>
+      <tr><td>EBS volume categories</td><td class="a"><b>2</b>: SSD, HDD</td></tr>
+      <tr><td>EBS attachment lifecycle</td><td class="a"><b>5</b>: Create, Attach, Format, Use, Detach</td></tr>
+      <tr><td>EBS benefits</td><td class="a"><b>5</b>: persistence, flexible capacity, performance options, data protection, encryption</td></tr>
+      <tr><td>S3 components</td><td class="a"><b>4</b>: buckets, objects, keys, metadata</td></tr>
+      <tr><td>S3 storage classes</td><td class="a"><b>7</b></td></tr>
+      <tr><td>S3 Lifecycle actions</td><td class="a"><b>4</b>: transition, expire, manage previous versions, remove incomplete uploads</td></tr>
+      <tr><td>S3 security mechanisms</td><td class="a"><b>5</b>: IAM policies, bucket policies, Block Public Access, encryption, access logging</td></tr>
+      <tr><td>S3 benefits</td><td class="a"><b>5</b>: scalability, durability, storage flexibility, data protection, automated management</td></tr>
+      <tr><td>S3 durability</td><td class="a"><b>99.999999999%</b> = 11 nines</td></tr>
+      <tr><td>EFS storage classes</td><td class="a"><b>3</b>: Standard, IA, Archive</td></tr>
+      <tr><td>EFS throughput options</td><td class="a"><b>3</b>: Elastic, Provisioned, Bursting</td></tr>
+      <tr><td>EFS file system types</td><td class="a"><b>2</b>: Regional, One Zone</td></tr>
+      <tr><td>EFS security mechanisms</td><td class="a"><b>5</b>: IAM, security groups, encryption at rest, encryption in transit, access points</td></tr>
+      <tr><td>Glacier classes</td><td class="a"><b>3</b>: Instant, Flexible, Deep Archive</td></tr>
+      <tr><td>Flexible Retrieval options</td><td class="a"><b>3</b>: Expedited, Standard, Bulk</td></tr>
+      <tr><td>Deep Archive options</td><td class="a"><b>2</b>: Standard, Bulk</td></tr>
+      <tr><td>Glacier protection features</td><td class="a"><b>5</b>: encryption, access control, durability, versioning, Object Lock</td></tr>
+    </table>
+  </section>
+
+  <!-- SCENARIOS -->
+  <section id="scenarios">
+    <h2>Scenario → answer drills</h2>
+    <p class="lead">Cover the right column and answer. Includes both slide knowledge checks.</p>
+    <table>
+      <tr><th>Scenario</th><th>Answer</th></tr>
+      <tr><td>Team needs guest OS control and custom server software</td><td class="a"><b>Amazon EC2</b></td></tr>
+      <tr><td>Containerized service must run without managing servers</td><td class="a"><b>Amazon ECS with AWS Fargate</b></td></tr>
+      <tr><td>Image upload should trigger thumbnail creation automatically</td><td class="a"><b>AWS Lambda</b></td></tr>
+      <tr><td>Web app team wants managed provisioning, scaling, health monitoring</td><td class="a"><b>AWS Elastic Beanstalk</b></td></tr>
+      <tr><td>Already running Kubernetes; want AWS to manage the control plane</td><td class="a"><b>Amazon EKS</b></td></tr>
+      <tr><td>Need a managed place to push container images for ECS/EKS</td><td class="a"><b>Amazon ECR</b></td></tr>
+      <tr><td>Start and stop dev EC2 instances every evening automatically</td><td class="a"><b>Lambda</b> on a schedule</td></tr>
+      <tr><td>In-memory database</td><td class="a"><b>Memory optimized</b> (r4, r5, x1, z1)</td></tr>
+      <tr><td>CPU-heavy batch processing</td><td class="a"><b>Compute optimized</b> (c4, c5)</td></tr>
+      <tr><td>Machine learning training</td><td class="a"><b>Accelerated computing</b> (f1, g3, g4, p2, p3)</td></tr>
+      <tr><td>Distributed file system needing fast local storage</td><td class="a"><b>Storage optimized</b> (d2, h1, i3)</td></tr>
+      <tr><td>Run a setup script when the instance boots for the first time</td><td class="a"><b>User data</b></td></tr>
+      <tr><td>Keep the same public IP after replacing an instance</td><td class="a"><b>Elastic IP address</b></td></tr>
+      <tr><td>Script needs the instance's own network info without hardcoding it</td><td class="a"><b>Instance metadata</b></td></tr>
+      <tr><td>New app, unpredictable traffic, no commitment</td><td class="a"><b>On-Demand</b></td></tr>
+      <tr><td>Steady, predictable 24/7 workload for 3 years</td><td class="a"><b>Reserved Instances</b> (or Savings Plans for consistent compute usage)</td></tr>
+      <tr><td>Fault-tolerant batch job, wants a discounted price</td><td class="a"><b>Spot Instances</b></td></tr>
+      <tr><td>Software license tied to a physical server</td><td class="a"><b>Dedicated Hosts</b></td></tr>
+      <tr><td>Instance CPU is always at 5%</td><td class="a"><b>Right-size</b> it down</td></tr>
+      <tr><td>Traffic spikes at lunchtime only</td><td class="a"><b>Elasticity</b>: EC2 Auto Scaling</td></tr>
+      <tr><td>Transactional DB needs consistent attached storage</td><td class="a"><b>Amazon EBS</b> (SSD)</td></tr>
+      <tr><td>Large sequential log processing on attached storage</td><td class="a"><b>EBS HDD</b> volumes</td></tr>
+      <tr><td>Move an EBS volume's data to another AZ</td><td class="a"><b>Snapshot</b> → create a new volume in that AZ</td></tr>
+      <tr><td>Create the volume in another Region</td><td class="a"><b>Copy the snapshot</b> to that Region first</td></tr>
+      <tr><td>Several Linux web servers need the same content files</td><td class="a"><b>Amazon EFS</b></td></tr>
+      <tr><td>Shared files must survive an AZ failure</td><td class="a"><b>EFS Regional</b> file system</td></tr>
+      <tr><td>Backups should move to cheaper storage as they age</td><td class="a"><b>Amazon S3</b> with <b>Lifecycle</b> rules</td></tr>
+      <tr><td>Compliance records, rarely accessed, hours OK</td><td class="a"><b>Amazon S3 Glacier</b> (Flexible or Deep Archive)</td></tr>
+      <tr><td>Host static website images and files</td><td class="a"><b>Amazon S3</b> (Standard)</td></tr>
+      <tr><td>Unknown or changing access patterns</td><td class="a"><b>S3 Intelligent-Tiering</b></td></tr>
+      <tr><td>Infrequent data that can be recreated; one AZ is acceptable</td><td class="a"><b>S3 One Zone-IA</b></td></tr>
+      <tr><td>Rarely accessed archive that must open in milliseconds</td><td class="a"><b>S3 Glacier Instant Retrieval</b></td></tr>
+      <tr><td>Need archived object from Flexible Retrieval in minutes</td><td class="a"><b>Expedited</b> retrieval</td></tr>
+      <tr><td>Restore a huge archive cheaply and can wait</td><td class="a"><b>Bulk</b> retrieval</td></tr>
+      <tr><td>Protect against accidental overwrite or delete</td><td class="a"><b>S3 Versioning</b></td></tr>
+      <tr><td>Records must not be deleted during a retention period</td><td class="a"><b>S3 Object Lock</b></td></tr>
+      <tr><td>Stop a bucket from being made public by mistake</td><td class="a"><b>S3 Block Public Access</b></td></tr>
+      <tr><td>Abandoned multipart uploads are piling up</td><td class="a">Lifecycle rule: <b>remove incomplete uploads</b></td></tr>
+      <tr><td>Force an app to use a set root directory and POSIX user on EFS</td><td class="a"><b>EFS access point</b></td></tr>
+    </table>
+  </section>
+</main>
+
+<script>
+  const btn = document.getElementById("toggle");
+  btn.addEventListener("click", () => {
+    const on = document.body.classList.toggle("hide-answers");
+    btn.setAttribute("aria-pressed", on);
+    btn.textContent = on ? "Show answers" : "Hide answers";
+    document.querySelectorAll(".a.shown").forEach((el) => el.classList.remove("shown"));
+  });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest(".a");
+    if (a && document.body.classList.contains("hide-answers")) a.classList.toggle("shown");
+  });
+</script>
+<script src="../../../app/offline.js" data-root="../../../"></script>
+</body>
+</html>
